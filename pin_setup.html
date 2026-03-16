@@ -1,0 +1,213 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="pin-setup-container">
+  <div class="pin-setup-card">
+    <h2 class="pin-setup-title">Set a Secure PIN</h2>
+    <p class="pin-setup-subtitle">Create a 4-6 digit PIN for quick access to your expense tracker</p>
+
+    <form method="POST" action="{{ url_for('set_pin') }}" class="pin-form" novalidate>
+      {{ form.hidden_tag() }}
+      {% if not form.hidden_tag %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+      {% endif %}
+
+      <!-- PIN Input -->
+      <div class="form-group">
+        <label for="pin" class="form-label">
+          Enter PIN
+          <span class="form-hint">4-6 digits recommended</span>
+        </label>
+        <div class="input-with-icon">
+          <input type="password" 
+                 name="pin" 
+                 id="pin" 
+                 class="form-input {% if pin_error %}form-input--error{% endif %}"
+                 placeholder="Enter 4-6 digits"
+                 pattern="\d{4,6}"
+                 minlength="4"
+                 maxlength="6"
+                 inputmode="numeric"
+                 required
+                 aria-describedby="pin-help pin-error"
+                 aria-invalid="{{ 'true' if pin_error else 'false' }}">
+          <button type="button" class="password-toggle" aria-label="Show PIN">👁️</button>
+        </div>
+        {% if pin_error %}
+          <div id="pin-error" class="form-error" role="alert">{{ pin_error }}</div>
+        {% endif %}
+        <div id="pin-help" class="form-help">
+          Use only numbers (0-9). Avoid obvious sequences like 1234 or 0000.
+        </div>
+      </div>
+
+      <!-- Confirm PIN -->
+      <div class="form-group">
+        <label for="pin2" class="form-label">Confirm PIN</label>
+        <div class="input-with-icon">
+          <input type="password" 
+                 name="pin2" 
+                 id="pin2" 
+                 class="form-input {% if pin2_error %}form-input--error{% endif %}"
+                 placeholder="Re-enter your PIN"
+                 pattern="\d{4,6}"
+                 minlength="4"
+                 maxlength="6"
+                 inputmode="numeric"
+                 required
+                 aria-describedby="pin2-error"
+                 aria-invalid="{{ 'true' if pin2_error else 'false' }}">
+          <button type="button" class="password-toggle" aria-label="Show PIN">👁️</button>
+        </div>
+        {% if pin2_error %}
+          <div id="pin2-error" class="form-error" role="alert">{{ pin2_error }}</div>
+        {% endif %}
+      </div>
+
+      <!-- PIN Strength Indicator -->
+      <div class="pin-strength">
+        <div class="pin-strength__label">PIN Strength</div>
+        <div class="pin-strength__bars">
+          <span class="pin-strength__bar"></span>
+          <span class="pin-strength__bar"></span>
+          <span class="pin-strength__bar"></span>
+          <span class="pin-strength__bar"></span>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary btn--full">Save PIN</button>
+        {% if cancel_url %}
+          <a href="{{ cancel_url }}" class="btn btn--link">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Security Tips -->
+    <div class="security-tips">
+      <h3 class="security-tips__title">🔒 Security Tips</h3>
+      <ul class="security-tips__list">
+        <li>Don't use your birth year or phone number</li>
+        <li>Avoid repeating digits (e.g., 1111)</li>
+        <li>Don't share your PIN with anyone</li>
+        <li>Use a memorable but non-obvious number sequence</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Password toggle
+  document.querySelectorAll('.password-toggle').forEach(toggle => {
+    toggle.addEventListener('click', function() {
+      const input = this.parentElement.querySelector('input');
+      const type = input.type === 'password' ? 'text' : 'password';
+      input.type = type;
+      this.setAttribute('aria-label', type === 'password' ? 'Show PIN' : 'Hide PIN');
+      this.textContent = type === 'password' ? '👁️' : '🙈';
+    });
+  });
+
+  // PIN strength
+  const pinInput = document.getElementById('pin');
+  const bars = document.querySelectorAll('.pin-strength__bar');
+
+  pinInput?.addEventListener('input', function() {
+    const value = this.value;
+    let strength = 0;
+
+    if (value.length >= 4) strength = 1;
+    if (value.length >= 5) strength = 2;
+    if (value.length >= 6) strength = 3;
+
+    const hasRepeats = /(\d)\1{2,}/.test(value);
+    const isSequence = /0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210/.test(value);
+
+    if (!hasRepeats && !isSequence && value.length === 6) strength = 4;
+
+    bars.forEach((bar, index) => {
+      bar.classList.remove('pin-strength__bar--active');
+      if (index < strength) bar.classList.add('pin-strength__bar--active');
+    });
+  });
+
+  // Form validation
+  const form = document.querySelector('.pin-form');
+  form?.addEventListener('submit', function(e) {
+    const pin = pinInput.value;
+    const pin2 = document.getElementById('pin2').value;
+
+    if (pin !== pin2) {
+      e.preventDefault();
+      alert('PINs do not match.');
+      document.getElementById('pin2').focus();
+      return false;
+    }
+
+    if (!/^\d{4,6}$/.test(pin)) {
+      e.preventDefault();
+      alert('PIN must be 4-6 digits only.');
+      pinInput.focus();
+      return false;
+    }
+
+    const weakPins = ['1234','0000','1111','2222','3333','4444','5555','6666','7777','8888','9999'];
+    if (weakPins.includes(pin) && !confirm('This PIN is very common. Are you sure?')) {
+      e.preventDefault();
+      return false;
+    }
+  });
+});
+</script>
+
+<style>
+/* Container */
+.pin-setup-container { max-width: 500px; margin: 2rem auto; padding: 0 1rem; }
+.pin-setup-card { background: var(--card-bg); border-radius: 12px; padding: 2rem; box-shadow: var(--shadow-md); }
+
+/* Text */
+.pin-setup-title { margin-top: 0; color: var(--text-primary); font-size: 1.5rem; }
+.pin-setup-subtitle { color: var(--text-secondary); margin-bottom: 2rem; font-size: 1rem; }
+
+/* Form */
+.form-group { margin-bottom: 1.5rem; }
+.form-label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-primary); }
+.form-hint { font-size: 0.875rem; color: var(--text-secondary); font-weight: normal; }
+.input-with-icon { position: relative; }
+.form-input {
+  width: 100%; padding: 0.75rem; border: 2px solid var(--border-color);
+  border-radius: 6px; font-size: 1.125rem; letter-spacing: 0.1em; text-align: center;
+  transition: border 0.3s ease, box-shadow 0.3s ease;
+}
+.form-input:focus { border-color: var(--accent-color); box-shadow: 0 0 6px var(--accent-soft); }
+.form-input--error { border-color: var(--error-color); }
+
+/* Password toggle */
+.password-toggle {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; font-size: 1.25rem; padding: 4px;
+}
+
+/* PIN strength */
+.pin-strength { margin: 1.5rem 0; }
+.pin-strength__bars { display: flex; gap: 4px; margin-top: 0.5rem; }
+.pin-strength__bar {
+  flex: 1; height: 4px; background: var(--border-color); border-radius: 2px; transition: background 0.3s ease;
+}
+.pin-strength__bar--active { background: var(--accent-color); }
+
+/* Buttons */
+.form-actions { margin-top: 2rem; }
+.btn--full { width: 100%; }
+
+/* Security tips */
+.security-tips { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
+.security-tips__list { padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.9rem; }
+.security-tips__list li { margin-bottom: 0.5rem; }
+
+@media (max-width: 480px) {
+  .pin-setup-card { padding: 1.5rem; }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,543 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="confirmation-page">
+    <div class="confirmation-card">
+        <!-- Header -->
+        <div class="confirmation-header">
+            <span class="confirmation-icon" aria-hidden="true">🗑️</span>
+            <h1>Delete Category</h1>
+            <p class="confirmation-subtitle">Confirm category deletion</p>
+        </div>
+
+        <!-- Warning Message -->
+        <div class="warning-section">
+            <div class="warning-icon" aria-hidden="true">⚠️</div>
+            <div class="warning-content">
+                <h2>Are you sure you want to delete this category?</h2>
+                <p><strong>Category:</strong> <span class="category-name">{{ category }}</span></p>
+            </div>
+        </div>
+
+        <!-- Impact Details -->
+        <div class="impact-section">
+            <h3>What happens when you delete a category:</h3>
+            <ul class="impact-list">
+                <li>
+                    <span class="impact-icon" aria-hidden="true">📝</span>
+                    <div>
+                        <strong>Existing transactions remain</strong>
+                        <p>Transactions with this category will keep their category name</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="impact-icon" aria-hidden="true">🚫</span>
+                    <div>
+                        <strong>Cannot select for new transactions</strong>
+                        <p>This category won't appear in dropdowns for new expenses</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="impact-icon" aria-hidden="true">📊</span>
+                    <div>
+                        <strong>Reports unaffected</strong>
+                        <p>Existing reports and statistics will still include this category</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="impact-icon" aria-hidden="true">↩️</span>
+                    <div>
+                        <strong>Can be recreated</strong>
+                        <p>You can add this category back anytime with the same name</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Statistics (Optional) -->
+        {% if category_stats %}
+        <div class="statistics-section">
+            <h3>Category Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat">
+                    <span class="stat-value">{{ category_stats.count }}</span>
+                    <span class="stat-label">Transactions</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">{{ "%.2f"|format(category_stats.total) }}</span>
+                    <span class="stat-label">Total Amount</span>
+                    <span class="stat-currency">{{ settings.base_currency }}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">{{ category_stats.percentage|round(1) }}%</span>
+                    <span class="stat-label">Of Total Spending</span>
+                </div>
+            </div>
+            <p class="stat-note">These transactions will NOT be deleted.</p>
+        </div>
+        {% endif %}
+
+        <!-- Alternative Categories -->
+        <div class="alternatives-section">
+            <h3>Consider using these categories instead:</h3>
+            <div class="alternative-categories">
+                {% for alt in ['Other', 'Miscellaneous', 'Uncategorized', 'General'] %}
+                <span class="alternative-category">{{ alt }}</span>
+                {% endfor %}
+            </div>
+            <p class="alternative-note">You can reassign transactions to these categories later.</p>
+        </div>
+
+        <!-- Confirmation Form -->
+        <form method="POST" action="{{ url_for('delete_category') }}" class="confirmation-form">
+            {% if csrf_token %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+            <input type="hidden" name="category" value="{{ category }}">
+            
+            <!-- Type to confirm -->
+            <div class="confirm-section">
+                <label for="confirm-text" class="confirm-label">
+                    Type <strong>"DELETE"</strong> to confirm
+                </label>
+                <input 
+                    type="text" 
+                    id="confirm-text" 
+                    class="confirm-input"
+                    placeholder="Type DELETE here"
+                    required
+                    pattern="DELETE"
+                >
+                <div class="confirm-help">
+                    This action cannot be undone. Please be certain.
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button type="submit" class="btn btn--danger" id="delete-btn" disabled>
+                    <span class="btn__icon">🗑️</span>
+                    Delete Category
+                </button>
+                <a href="{{ url_for('manage_categories') }}" class="btn btn--outline">
+                    <span class="btn__icon">←</span>
+                    Cancel & Go Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.confirmation-page {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.confirmation-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    border: 2px solid var(--error-color);
+}
+
+/* Header */
+.confirmation-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.confirmation-icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--error-color);
+}
+
+.confirmation-header h1 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 2rem;
+}
+
+.confirmation-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+/* Warning Section */
+.warning-section {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    padding: 1.5rem;
+    background: var(--error-bg);
+    color: var(--error-text);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border-left: 4px solid var(--error-color);
+}
+
+.warning-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.warning-content h2 {
+    margin: 0 0 1rem 0;
+    color: var(--error-text);
+    font-size: 1.25rem;
+}
+
+.category-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--error-color);
+    background: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    display: inline-block;
+    margin: 0.5rem 0;
+}
+
+/* Impact Section */
+.impact-section {
+    margin-bottom: 2rem;
+}
+
+.impact-section h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.impact-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.impact-list li {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: var(--card-bg);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.impact-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+}
+
+.impact-list strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+}
+
+.impact-list p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Statistics */
+.statistics-section {
+    padding: 1.5rem;
+    background: var(--accent-soft);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.statistics-section h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.stat {
+    text-align: center;
+    padding: 1rem;
+    background: var(--card-bg);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-currency {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.stat-note {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    text-align: center;
+}
+
+/* Alternatives */
+.alternatives-section {
+    margin-bottom: 2rem;
+}
+
+.alternatives-section h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.alternative-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.alternative-category {
+    padding: 0.75rem 1.25rem;
+    background: var(--success-bg);
+    color: var(--success-text);
+    border-radius: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.alternative-category:hover {
+    background: var(--success-color);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.alternative-note {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+/* Confirmation Form */
+.confirm-section {
+    margin-bottom: 2rem;
+}
+
+.confirm-label {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.confirm-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    text-align: center;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.confirm-input:focus {
+    outline: none;
+    border-color: var(--error-color);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.confirm-help {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+    font-size: 1rem;
+}
+
+.btn--danger {
+    background: var(--error-color);
+    color: white;
+    flex: 1;
+}
+
+.btn--danger:hover:not(:disabled) {
+    background: var(--error-color-dark);
+}
+
+.btn--danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn--outline {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.btn--outline:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+}
+
+.btn__icon {
+    font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .confirmation-card {
+        padding: 1.5rem;
+    }
+    
+    .warning-section {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .confirmation-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .confirmation-icon {
+        font-size: 3rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmInput = document.getElementById('confirm-text');
+    const deleteBtn = document.getElementById('delete-btn');
+    const category = '{{ category }}';
+    
+    // Enable/disable delete button based on confirmation text
+    confirmInput.addEventListener('input', function() {
+        const isConfirmed = this.value.toUpperCase() === 'DELETE';
+        deleteBtn.disabled = !isConfirmed;
+        
+        if (isConfirmed) {
+            this.style.borderColor = 'var(--error-color)';
+            this.style.backgroundColor = 'var(--error-bg)';
+        } else {
+            this.style.borderColor = 'var(--border-color)';
+            this.style.backgroundColor = 'var(--input-bg)';
+        }
+    });
+    
+    // Add warning before form submission
+    const form = document.querySelector('.confirmation-form');
+    form.addEventListener('submit', function(e) {
+        if (!confirm(`Are you absolutely sure you want to delete the category "${category}"?`)) {
+            e.preventDefault();
+            return false;
+        }
+        
+        // Show loading state
+        deleteBtn.disabled = true;
+        deleteBtn.innerHTML = '<span class="btn__icon">⏳</span> Deleting...';
+    });
+    
+    // Make alternative categories clickable
+    document.querySelectorAll('.alternative-category').forEach(cat => {
+        cat.addEventListener('click', function() {
+            if (confirm(`Would you like to reassign transactions from "${category}" to "${this.textContent}" instead of deleting?`)) {
+                // This would need backend implementation
+                alert('Category reassignment would be implemented here. For now, please manually reassign transactions.');
+            }
+        });
+    });
+    
+    // Add shaking animation to input on wrong entry
+    confirmInput.addEventListener('change', function() {
+        if (this.value && this.value.toUpperCase() !== 'DELETE') {
+            this.style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                this.style.animation = '';
+            }, 500);
+        }
+    });
+    
+    // Add shake animation CSS
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Auto-focus confirmation input
+    confirmInput.focus();
+});
+</script>
+
+{% endblock %}

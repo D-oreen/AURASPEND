@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AuraSpend{% endblock %}</title>
+  
+  <!-- Preload critical resources -->
+  <link rel="preload" href="{{ url_for('static', filename='styles.css') }}" as="style">
+  <link rel="preload" href="{{ url_for('static', filename='themes.css') }}" as="style">
+  
+  <!-- CSS - themes first, then main styles for proper cascade -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+  
+  <!-- PWA meta tags -->
+  <meta name="description" content="AuraSpend - Personal Expense Tracker">
+  <meta name="theme-color" content="#1a1a2e">
+
+  {% if current_user.is_authenticated %}
+  <li class="nav-item">
+    <a class="nav-link {% if request.endpoint == 'auraspend_dashboard' %}active{% endif %}" 
+       href="{{ url_for('auraspend_dashboard') }}">
+        ⚡ AuraSpend
+    </a>
+  </li>
+  {% endif %}
+  
+  <!-- CSRF token for forms (if using Flask-WTF) -->
+  {% if csrf_token %}
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  {% endif %}
+</head>
+<body>
+  <!-- Skip link for accessibility -->
+  <a href="#main-content" class="skip-link" tabindex="1">Skip to main content</a>
+  
+  <header class="topbar" role="banner">
+    <div class="topbar__container">
+      <h1 class="topbar__logo">
+        <a href="{{ url_for('dashboard') }}" aria-label="AuraSpend Home">
+          AuraSpend
+        </a>
+      </h1>
+
+      <!-- Theme toggle button -->
+      <button id="theme-toggle" class="theme-toggle-btn" 
+              aria-label="Toggle theme">
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+        <span class="sr-only">Switch to light mode</span>
+      </button>
+      
+      <!-- Mobile menu toggle -->
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
+        <span class="menu-toggle__hamburger"></span>
+      </button>
+      
+      <!-- Main navigation -->
+      <nav id="main-nav" class="topbar__nav" role="navigation" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li class="nav-list__item">
+            <a href="{{ url_for('dashboard') }}" 
+               class="nav-list__link {% if request.endpoint == 'dashboard' %}nav-list__link--active{% endif %}"
+               {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>
+              Dashboard
+            </a>
+          </li>
+          <li class="nav-list__item">
+            <a href="{{ url_for('add_expense') }}" 
+               class="nav-list__link {% if request.endpoint == 'add_expense' %}nav-list__link--active{% endif %}"
+               {% if request.endpoint == 'add_expense' %}aria-current="page"{% endif %}>
+              Add Expense
+            </a>
+          </li>
+          <li class="nav-list__item">
+            <a href="{{ url_for('history') }}" 
+               class="nav-list__link {% if request.endpoint == 'history' %}nav-list__link--active{% endif %}"
+               {% if request.endpoint == 'history' %}aria-current="page"{% endif %}>
+              History
+            </a>
+          </li>
+          <li class="nav-list__item">
+            <a href="{{ url_for('add_budget') }}" 
+               class="nav-list__link {% if request.endpoint == 'add_budget' %}nav-list__link--active{% endif %}"
+               {% if request.endpoint == 'add_budget' %}aria-current="page"{% endif %}>
+              Set Budget
+            </a>
+          </li>
+          <li class="nav-list__item">
+            <a href="{{ url_for('export_csv') }}" 
+               class="nav-list__link {% if request.endpoint == 'export_csv' %}nav-list__link--active{% endif %}"
+               {% if request.endpoint == 'export_csv' %}aria-current="page"{% endif %}>
+              Export
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" role="main" tabindex="-1">
+    <!-- Flash messages with categories -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash flash--{{ category|default('info') }}" role="alert">
+              <button class="flash__close" aria-label="Close message">&times;</button>
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    
+    <!-- Page title block (optional) -->
+    {% block page_header %}
+    {% endblock %}
+    
+    <!-- Main content block -->
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer__container">
+      <div class="footer__content">
+        <p class="footer__text">
+          <span aria-hidden="true">🙏</span>
+          <span>God is our provider — AuraSpend</span>
+        </p>
+        <p class="footer__meta">
+          <small>&copy; {{ now.year if now else '2024' }} AuraSpend. All rights reserved.</small>
+        </p>
+      </div>
+      
+      <!-- Optional footer links -->
+      {% if url_for('privacy') != '#' %}
+      <div class="footer__links">
+        <a href="{{ url_for('privacy', _external=False) }}" class="footer__link">Privacy</a>
+        <a href="{{ url_for('terms', _external=False) }}" class="footer__link">Terms</a>
+        <a href="{{ url_for('contact', _external=False) }}" class="footer__link">Contact</a>
+      </div>
+      {% endif %}
+    </div>
+  </footer>
+
+  <!-- JavaScript for interactive elements -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Mobile menu toggle
+      const menuToggle = document.querySelector('.menu-toggle');
+      const mainNav = document.getElementById('main-nav');
+      
+      if (menuToggle && mainNav) {
+        menuToggle.addEventListener('click', function() {
+          const isExpanded = this.getAttribute('aria-expanded') === 'true';
+          this.setAttribute('aria-expanded', !isExpanded);
+          mainNav.classList.toggle('nav--visible');
+        });
+      }
+      
+      // Flash message close buttons
+      document.querySelectorAll('.flash__close').forEach(button => {
+        button.addEventListener('click', function() {
+          this.closest('.flash').style.display = 'none';
+        });
+      });
+      
+      // Auto-hide flash messages after 5 seconds
+      setTimeout(() => {
+        document.querySelectorAll('.flash').forEach(flash => {
+          flash.style.opacity = '0';
+          setTimeout(() => flash.style.display = 'none', 300);
+        });
+      }, 5000);
+      
+      // Theme toggle functionality
+      const toggleBtn = document.getElementById('theme-toggle');
+      const themeIcon = toggleBtn.querySelector('.theme-icon');
+      const themeLabel = toggleBtn.querySelector('.sr-only');
+      const root = document.documentElement;
+      
+      // Initialize theme from localStorage or prefer-color-scheme
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let currentTheme = localStorage.getItem('theme') || (prefersDark ? 'dark' : 'light');
+      
+      // Apply theme
+      root.className = currentTheme + '-theme';
+      updateThemeUI(currentTheme);
+      
+      // Toggle theme on button click
+      toggleBtn.addEventListener('click', function() {
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        root.className = newTheme + '-theme';
+        updateThemeUI(newTheme);
+        localStorage.setItem('theme', newTheme);
+        currentTheme = newTheme;
+      });
+      
+      function updateThemeUI(theme) {
+        themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+        themeLabel.textContent = `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`;
+        toggleBtn.setAttribute('aria-label', `Toggle theme. Currently ${theme} mode.`);
+        
+        // Update theme-color meta tag
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeColorMeta) {
+          themeColorMeta.content = theme === 'dark' ? '#1a1a2e' : '#f8f9fa';
+        }
+      }
+      
+      // Set current year in footer (fallback if now.year isn't available from Flask)
+      const yearElement = document.querySelector('footer .footer__meta small');
+      if (yearElement) {
+        const currentYear = new Date().getFullYear();
+        const yearText = yearElement.textContent;
+      if (yearText.includes('2025')) {
+        yearElement.textContent = yearText.replace('2025', currentYear.toString());
+        }
+      }
+      
+      // Listen for system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if (!localStorage.getItem('theme')) {
+          const newTheme = e.matches ? 'dark' : 'light';
+          root.className = newTheme + '-theme';
+          updateThemeUI(newTheme);
+          currentTheme = newTheme;
+        }
+      });
+    });
+  </script>
+  
+  {% block scripts %}
+  <!-- Page-specific scripts can go here -->
+  {% endblock %}
+</body>
+</html>

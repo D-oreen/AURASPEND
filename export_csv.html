@@ -1,0 +1,1092 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="export-container">
+    <div class="export-card">
+        <!-- Header Section -->
+        <div class="export-header">
+            <h1>Export Data</h1>
+            <p class="export-subtitle">Download your expense data as CSV files for analysis or backup</p>
+        </div>
+
+        <!-- Quick Export Section -->
+        <div class="quick-export-section">
+            <h2>Quick Export</h2>
+            <p class="section-description">Export all your data with one click</p>
+            
+            <div class="quick-export-card">
+                <div class="export-type">
+                    <div class="type-icon">📊</div>
+                    <div class="type-content">
+                        <h3>Complete Data Export</h3>
+                        <p>Includes all transactions, categories, and settings</p>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('export_complete_csv') }}" class="btn btn--primary" download>
+                    <span class="btn__icon">📥</span>
+                    Download Full Export
+                </a>
+            </div>
+        </div>
+
+        <!-- Custom Export Section -->
+        <div class="custom-export-section">
+            <h2>Custom Export</h2>
+            <p class="section-description">Select specific data to export</p>
+            
+            <form method="POST" action="{{ url_for('export_custom_csv') }}" class="export-form">
+                {% if csrf_token %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% endif %}
+                
+                {% if error %}
+                <div class="alert alert-error" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+                
+                {% if success %}
+                <div class="alert alert-success" role="alert">
+                    {{ success }}
+                </div>
+                {% endif %}
+
+                <!-- Date Range -->
+                <div class="form-section">
+                    <h3>Date Range</h3>
+                    <div class="date-range-group">
+                        <div class="form-group">
+                            <label for="start_date" class="form-label">Start Date</label>
+                            <input 
+                                type="date" 
+                                id="start_date" 
+                                name="start_date" 
+                                class="form-input"
+                                value="{{ request.form.start_date or '' }}"
+                            >
+                        </div>
+                        
+                        <div class="date-separator">to</div>
+                        
+                        <div class="form-group">
+                            <label for="end_date" class="form-label">End Date</label>
+                            <input 
+                                type="date" 
+                                id="end_date" 
+                                name="end_date" 
+                                class="form-input"
+                                value="{{ request.form.end_date or '' }}"
+                            >
+                        </div>
+                    </div>
+                    <div class="form-help">
+                        Leave empty to export all dates
+                    </div>
+                </div>
+
+                <!-- Data Types -->
+                <div class="form-section">
+                    <h3>Data Types</h3>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item">
+                            <input 
+                                type="checkbox" 
+                                id="export_transactions" 
+                                name="export_types" 
+                                value="transactions" 
+                                checked
+                            >
+                            <label for="export_transactions" class="checkbox-label">
+                                <span class="checkbox-icon">💳</span>
+                                <div class="checkbox-content">
+                                    <h4>Transactions</h4>
+                                    <p>All expense and income entries</p>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-item">
+                            <input 
+                                type="checkbox" 
+                                id="export_categories" 
+                                name="export_types" 
+                                value="categories" 
+                                checked
+                            >
+                            <label for="export_categories" class="checkbox-label">
+                                <span class="checkbox-icon">🏷️</span>
+                                <div class="checkbox-content">
+                                    <h4>Categories</h4>
+                                    <p>Category names and metadata</p>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-item">
+                            <input 
+                                type="checkbox" 
+                                id="export_budgets" 
+                                name="export_types" 
+                                value="budgets"
+                            >
+                            <label for="export_budgets" class="checkbox-label">
+                                <span class="checkbox-icon">💰</span>
+                                <div class="checkbox-content">
+                                    <h4>Budgets</h4>
+                                    <p>Monthly budget settings</p>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-item">
+                            <input 
+                                type="checkbox" 
+                                id="export_settings" 
+                                name="export_types" 
+                                value="settings"
+                            >
+                            <label for="export_settings" class="checkbox-label">
+                                <span class="checkbox-icon">⚙️</span>
+                                <div class="checkbox-content">
+                                    <h4>Settings</h4>
+                                    <p>App preferences and currency</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="form-section">
+                    <h3>Filters</h3>
+                    
+                    <div class="form-group">
+                        <label for="category_filter" class="form-label">Category Filter</label>
+                        <select 
+                            id="category_filter" 
+                            name="category_filter" 
+                            class="form-input" 
+                            multiple
+                            size="4"
+                        >
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category }}">{{ category }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-help">
+                            Hold Ctrl/Cmd to select multiple categories
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="min_amount" class="form-label">Amount Range</label>
+                        <div class="amount-range-group">
+                            <input 
+                                type="number" 
+                                id="min_amount" 
+                                name="min_amount" 
+                                placeholder="Min"
+                                class="form-input amount-input"
+                                step="0.01"
+                                min="0"
+                            >
+                            <span class="range-separator">-</span>
+                            <input 
+                                type="number" 
+                                id="max_amount" 
+                                name="max_amount" 
+                                placeholder="Max"
+                                class="form-input amount-input"
+                                step="0.01"
+                                min="0"
+                            >
+                            <span class="currency-label">{{ settings.base_currency }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="form-section">
+                    <h3>Export Options</h3>
+                    
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input 
+                                type="radio" 
+                                id="format_csv" 
+                                name="export_format" 
+                                value="csv" 
+                                checked
+                            >
+                            <label for="format_csv" class="radio-label">
+                                <span class="radio-icon">📄</span>
+                                <div class="radio-content">
+                                    <h4>CSV Format</h4>
+                                    <p>Standard comma-separated values</p>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="radio-item">
+                            <input 
+                                type="radio" 
+                                id="format_excel" 
+                                name="export_format" 
+                                value="excel"
+                            >
+                            <label for="format_excel" class="radio-label">
+                                <span class="radio-icon">📊</span>
+                                <div class="radio-content">
+                                    <h4>Excel Format</h4>
+                                    <p>Compatible with Microsoft Excel</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input 
+                            type="checkbox" 
+                            id="include_headers" 
+                            name="include_headers" 
+                            checked
+                        >
+                        <label for="include_headers" class="checkbox-label">
+                            Include column headers
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--large">
+                        <span class="btn__icon">📤</span>
+                        Generate Custom Export
+                    </button>
+                    
+                    <button type="reset" class="btn btn--outline">
+                        Reset Filters
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Export History -->
+        {% if export_history %}
+        <div class="history-section">
+            <h2>Recent Exports</h2>
+            <div class="history-list">
+                {% for export in export_history %}
+                <div class="history-item">
+                    <div class="history-icon">
+                        {% if export.status == 'completed' %}
+                        ✅
+                        {% elif export.status == 'failed' %}
+                        ❌
+                        {% else %}
+                        ⏳
+                        {% endif %}
+                    </div>
+                    <div class="history-content">
+                        <div class="history-header">
+                            <h4>{{ export.name }}</h4>
+                            <span class="history-date">{{ export.created_at.strftime('%b %d, %H:%M') }}</span>
+                        </div>
+                        <p class="history-details">
+                            {{ export.file_size }} • {{ export.item_count }} items
+                        </p>
+                    </div>
+                    {% if export.status == 'completed' and export.download_url %}
+                    <a href="{{ export.download_url }}" class="btn btn--small btn--outline" download>
+                        Download
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Tips Section -->
+        <div class="tips-section">
+            <h2>Export Tips</h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-icon">💾</div>
+                    <h4>Regular Backups</h4>
+                    <p>Export your data weekly to prevent data loss</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">📈</div>
+                    <h4>Data Analysis</h4>
+                    <p>Import CSV into Excel or Google Sheets for advanced analysis</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">🔒</div>
+                    <h4>Security</h4>
+                    <p>Store exported files in a secure, encrypted location</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">📱</div>
+                    <h4>Mobile Export</h4>
+                    <p>Exported files can be opened on mobile devices</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.export-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.export-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow-md);
+}
+
+.export-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.export-header h1 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+    font-size: 2.25rem;
+}
+
+.export-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Quick Export Section */
+.quick-export-section {
+    margin-bottom: 3rem;
+}
+
+.quick-export-section h2,
+.custom-export-section h2,
+.history-section h2,
+.tips-section h2 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+}
+
+.section-description {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.quick-export-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--accent-soft);
+    border: 2px solid var(--accent-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    gap: 1.5rem;
+}
+
+.export-type {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.type-icon {
+    font-size: 2.5rem;
+}
+
+.type-content h3 {
+    margin: 0 0 0.25rem 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+}
+
+.type-content p {
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+/* Custom Export Section */
+.custom-export-section {
+    margin-bottom: 3rem;
+}
+
+.export-form {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+.form-section {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.form-section h3 {
+    margin: 0 0 1.25rem 0;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+}
+
+/* Date Range */
+.date-range-group {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: end;
+}
+
+.date-separator {
+    color: var(--text-secondary);
+    text-align: center;
+    padding-bottom: 0.75rem;
+}
+
+/* Checkbox Grid */
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.checkbox-item {
+    position: relative;
+}
+
+.checkbox-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.checkbox-item input[type="checkbox"]:checked + .checkbox-label {
+    border-color: var(--accent-color);
+    background: var(--accent-soft);
+}
+
+.checkbox-icon {
+    font-size: 1.5rem;
+    margin-top: 0.125rem;
+}
+
+.checkbox-content h4 {
+    margin: 0 0 0.25rem 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.checkbox-content p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+/* Amount Range */
+.amount-range-group {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.amount-input {
+    text-align: center;
+}
+
+.range-separator {
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.currency-label {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+/* Radio Group */
+.radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.radio-item {
+    position: relative;
+}
+
+.radio-item input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.radio-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.radio-item input[type="radio"]:checked + .radio-label {
+    border-color: var(--accent-color);
+    background: var(--accent-soft);
+}
+
+.radio-icon {
+    font-size: 1.5rem;
+    margin-top: 0.125rem;
+}
+
+.radio-content h4 {
+    margin: 0 0 0.25rem 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.radio-content p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+/* Form Elements */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+select.form-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 16px;
+    padding-right: 2.5rem;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.form-help {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-light);
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.checkbox-group input[type="checkbox"] {
+    accent-color: var(--accent-color);
+}
+
+.checkbox-group .checkbox-label {
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* Alerts */
+.alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.alert-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-border);
+}
+
+.alert-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.75rem;
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn--primary {
+    background: var(--accent-color);
+    color: white;
+    font-weight: 600;
+}
+
+.btn--primary:hover {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn--outline {
+    background: transparent;
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn--outline:hover {
+    border-color: var(--accent-color);
+    background: var(--accent-soft);
+}
+
+.btn--large {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+.btn--small {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.btn__icon {
+    font-size: 1.1rem;
+}
+
+/* History Section */
+.history-section {
+    margin-bottom: 3rem;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.history-icon {
+    font-size: 1.5rem;
+}
+
+.history-content {
+    flex: 1;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.25rem;
+}
+
+.history-header h4 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.history-date {
+    color: var(--text-light);
+    font-size: 0.875rem;
+}
+
+.history-details {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+/* Tips Section */
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.tip-card {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.tip-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.tip-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.tip-card p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .export-container {
+        padding: 0 0.75rem;
+        margin: 1rem auto;
+    }
+    
+    .export-card {
+        padding: 1.5rem;
+        border-radius: 12px;
+    }
+    
+    .export-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .export-subtitle {
+        font-size: 1rem;
+    }
+    
+    .quick-export-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .export-type {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .date-range-group {
+        grid-template-columns: 1fr;
+    }
+    
+    .date-separator {
+        display: none;
+    }
+    
+    .amount-range-group {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+    
+    .range-separator,
+    .currency-label {
+        display: none;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .history-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.75rem;
+    }
+    
+    .history-header {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .checkbox-grid,
+    .tips-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    select.form-input {
+        background-position: right 0.75rem center;
+        padding-right: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .export-card {
+        padding: 1.25rem;
+    }
+    
+    .export-form {
+        padding: 1.25rem;
+    }
+    
+    .form-section {
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn--large {
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default dates for date range
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    
+    if (startDateInput && !startDateInput.value) {
+        // Set start date to first day of current month
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        startDateInput.value = firstDay.toISOString().split('T')[0];
+    }
+    
+    if (endDateInput && !endDateInput.value) {
+        // Set end date to today
+        const today = new Date();
+        endDateInput.value = today.toISOString().split('T')[0];
+    }
+    
+    // Validate date range
+    function validateDateRange() {
+        if (startDateInput.value && endDateInput.value) {
+            const startDate = new Date(startDateInput.value);
+            const endDate = new Date(endDateInput.value);
+            
+            if (startDate > endDate) {
+                alert('Start date cannot be after end date');
+                endDateInput.value = '';
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    if (startDateInput) {
+        startDateInput.addEventListener('change', validateDateRange);
+    }
+    
+    if (endDateInput) {
+        endDateInput.addEventListener('change', validateDateRange);
+    }
+    
+    // Validate amount range
+    const minAmountInput = document.getElementById('min_amount');
+    const maxAmountInput = document.getElementById('max_amount');
+    
+    function validateAmountRange() {
+        if (minAmountInput.value && maxAmountInput.value) {
+            const minAmount = parseFloat(minAmountInput.value);
+            const maxAmount = parseFloat(maxAmountInput.value);
+            
+            if (minAmount > maxAmount) {
+                alert('Minimum amount cannot be greater than maximum amount');
+                maxAmountInput.value = '';
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    if (minAmountInput) {
+        minAmountInput.addEventListener('change', validateAmountRange);
+    }
+    
+    if (maxAmountInput) {
+        maxAmountInput.addEventListener('change', validateAmountRange);
+    }
+    
+    // Quick export button click handler
+    const quickExportBtn = document.querySelector('.quick-export-card .btn');
+    if (quickExportBtn) {
+        quickExportBtn.addEventListener('click', function(e) {
+            if (!confirm('This will download all your data. Continue?')) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<span class="btn__icon">⏳</span> Preparing download...';
+            this.disabled = true;
+            
+            // Reset after 3 seconds (in case download doesn't start)
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 3000);
+        });
+    }
+    
+    // Form submission handling
+    const exportForm = document.querySelector('.export-form');
+    if (exportForm) {
+        exportForm.addEventListener('submit', function(e) {
+            // Validate at least one export type is selected
+            const exportTypes = this.querySelectorAll('input[name="export_types"]:checked');
+            if (exportTypes.length === 0) {
+                e.preventDefault();
+                alert('Please select at least one data type to export');
+                return false;
+            }
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="btn__icon">⏳</span> Generating export...';
+            
+            // In a real app, the form would submit normally
+            // This is just for UX feedback
+            return true;
+        });
+    }
+    
+    // Reset form button
+    const resetBtn = document.querySelector('button[type="reset"]');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+            // Reset date range to defaults
+            if (startDateInput) {
+                const today = new Date();
+                const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+                startDateInput.value = firstDay.toISOString().split('T')[0];
+            }
+            
+            if (endDateInput) {
+                const today = new Date();
+                endDateInput.value = today.toISOString().split('T')[0];
+            }
+            
+            // Reset checkboxes to default
+            document.querySelectorAll('input[name="export_types"]').forEach(checkbox => {
+                if (checkbox.value === 'transactions' || checkbox.value === 'categories') {
+                    checkbox.checked = true;
+                } else {
+                    checkbox.checked = false;
+                }
+            });
+            
+            // Reset other fields
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.value = '';
+            });
+            
+            document.querySelector('select[name="category_filter"]').value = '';
+            document.querySelector('input[name="export_format"][value="csv"]').checked = true;
+            document.querySelector('input[name="include_headers"]').checked = true;
+        });
+    }
+    
+    // Make category filter more user-friendly on mobile
+    const categoryFilter = document.getElementById('category_filter');
+    if (categoryFilter && window.innerWidth <= 768) {
+        // Replace multi-select with a better mobile experience
+        // In a real app, you might want to use a better mobile-select component
+        categoryFilter.size = 3;
+    }
+});
+</script>
+{% endblock %}

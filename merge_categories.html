@@ -1,0 +1,854 @@
+<!-- templates/merge_categories.html -->
+{% extends "layout.html" %}
+
+{% block title %}Merge Categories - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold mb-2">Merge Categories</h1>
+            <p class="text-muted">Combine similar categories for cleaner organization</p>
+        </div>
+        <a href="{{ url_for('categories') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Categories
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Category Selection -->
+        <div class="col-lg-8">
+            <!-- Instructions Card -->
+            <div class="card border-0 shadow-sm mb-4 bg-light-warning">
+                <div class="card-body">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-info-circle fa-2x text-warning me-3 mt-1"></i>
+                        <div>
+                            <h6 class="fw-bold mb-2">How to Merge Categories</h6>
+                            <ol class="mb-0 ps-3 small">
+                                <li class="mb-1">Select 2 or more categories you want to combine</li>
+                                <li class="mb-1">Enter a new name for the merged category</li>
+                                <li class="mb-1">Choose icon and color (optional)</li>
+                                <li>All expenses will be moved to the new category</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selection Area -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0 fw-bold">Select Categories to Merge</h5>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-primary me-2" id="selectedCount">0 selected</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearSelection()">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="mb-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="categorySearch" 
+                                   placeholder="Search categories...">
+                            <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Categories Grid -->
+                    <div class="row g-3" id="categoriesGrid">
+                        {% for category in categories %}
+                        <div class="col-md-4 col-sm-6">
+                            <div class="category-card card border h-100 cursor-pointer" 
+                                 data-category-id="{{ category.id }}"
+                                 onclick="toggleCategory(this, {{ category.id }})">
+                                <div class="card-body p-3">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0">
+                                            <div class="category-icon" style="background-color: {{ category.color }};">
+                                                <i class="fas fa-{{ category.icon }} text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="fw-semibold mb-1">{{ category.name }}</h6>
+                                            <div class="d-flex justify-content-between small text-muted">
+                                                <span>{{ category.expense_count }} expenses</span>
+                                                <span>₹{{ category.total_amount }}</span>
+                                            </div>
+                                            <div class="mt-2">
+                                                {% if category.last_used %}
+                                                <small class="text-muted">
+                                                    Last used: {{ category.last_used.strftime('%d %b') }}
+                                                </small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="category-check d-none">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if not categories %}
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-tags fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No categories found</h5>
+                            <p class="text-muted">Create some categories first to merge them</p>
+                            <a href="{{ url_for('categories') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Create Categories
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- No Results Message -->
+                    <div class="text-center py-5 d-none" id="noResults">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No categories found</h5>
+                        <p class="text-muted">Try different search terms</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Merge Preview -->
+            <div class="card border-0 shadow-sm d-none" id="mergePreview">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4">Merge Preview</h5>
+                    
+                    <div class="row mb-4">
+                        <!-- Selected Categories -->
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">Selected Categories ({{ selected_categories|length }})</h6>
+                            <div class="selected-categories-list" id="selectedCategoriesList">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- New Category -->
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">New Merged Category</h6>
+                            <div class="new-category-preview border rounded p-3 bg-light">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="new-category-icon me-3" id="newCategoryIconPreview">
+                                        <i class="fas fa-tag text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="fw-bold mb-0" id="newCategoryNamePreview">New Category</h5>
+                                        <small class="text-muted" id="newCategoryStats">
+                                            0 expenses • ₹0
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar" id="newCategoryColorPreview" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Impact Summary -->
+                    <div class="alert alert-info">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-exclamation-circle mt-1 me-3"></i>
+                            <div>
+                                <h6 class="fw-bold mb-2">What happens when you merge?</h6>
+                                <ul class="mb-0 ps-3 small">
+                                    <li class="mb-1"><span id="totalExpensesCount">0</span> expenses will be moved to the new category</li>
+                                    <li class="mb-1">Selected categories will be deleted</li>
+                                    <li>All historical data will be preserved in the new category</li>
+                                    <li class="text-danger">This action cannot be undone!</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Merge Form & Actions -->
+        <div class="col-lg-4">
+            <!-- Merge Form Card -->
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4">Create Merged Category</h5>
+                    
+                    <form id="mergeForm" novalidate>
+                        <!-- New Category Name -->
+                        <div class="mb-4">
+                            <label for="newCategoryName" class="form-label fw-semibold">
+                                <i class="fas fa-tag me-2 text-muted"></i>New Category Name
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="newCategoryName" 
+                                   placeholder="e.g., Food & Dining"
+                                   required>
+                            <div class="invalid-feedback">
+                                Please enter a name for the new category.
+                            </div>
+                            <div class="form-text">
+                                Choose a descriptive name for the combined category
+                            </div>
+                        </div>
+                        
+                        <!-- Icon Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-icons me-2 text-muted"></i>Icon
+                            </label>
+                            <div class="d-flex flex-wrap gap-2 mb-2" id="iconSelector">
+                                <!-- Icons will be populated by JavaScript -->
+                            </div>
+                            <input type="hidden" id="selectedIcon" value="tag">
+                        </div>
+                        
+                        <!-- Color Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-palette me-2 text-muted"></i>Color
+                            </label>
+                            <div class="d-flex flex-wrap gap-2 mb-2" id="colorSelector">
+                                <!-- Colors will be populated by JavaScript -->
+                            </div>
+                            <input type="hidden" id="selectedColor" value="#1a7f37">
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" 
+                                    class="btn btn-primary btn-lg" 
+                                    id="mergeButton"
+                                    disabled>
+                                <i class="fas fa-object-group me-2"></i>Merge Categories
+                            </button>
+                            <button type="button" 
+                                    class="btn btn-outline-danger" 
+                                    id="deleteButton"
+                                    disabled
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal">
+                                <i class="fas fa-trash-alt me-2"></i>Delete Instead
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Help Text -->
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="fw-semibold mb-2">Tips</h6>
+                        <ul class="small text-muted mb-0 ps-3">
+                            <li class="mb-1">Merge similar categories (e.g., "Snacks" + "Restaurants")</li>
+                            <li class="mb-1">Keep category names clear and specific</li>
+                            <li>Avoid merging categories with very different purposes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Suggested Merges -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>Suggested Merges
+                    </h6>
+                    
+                    <div class="list-group list-group-flush">
+                        {% for suggestion in suggested_merges %}
+                        <div class="list-group-item px-0 py-2 border-0">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold">{{ suggestion.suggestion }}</span>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="applySuggestion({{ suggestion.category_ids }})">
+                                    Apply
+                                </button>
+                            </div>
+                            <small class="text-muted">
+                                {{ suggestion.expenses_count }} expenses • Similar spending patterns
+                            </small>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if not suggested_merges %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+                            <p class="text-muted small mb-0">No suggestions yet</p>
+                            <small class="text-muted">Add more expenses to get suggestions</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Categories Instead?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> This will permanently delete selected categories and their expenses!
+                </div>
+                <p>Are you sure you want to delete instead of merge?</p>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="confirmDelete">
+                    <label class="form-check-label small" for="confirmDelete">
+                        I understand this will delete {{ selected_categories|length }} categories and all associated expenses.
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn" disabled>
+                    Delete Categories
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center p-5">
+                <div class="mb-4">
+                    <div class="success-icon mx-auto mb-3">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Categories Merged Successfully!</h4>
+                    <p class="text-muted mb-4" id="successMessage">
+                        Your categories have been combined into a new category.
+                    </p>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('categories') }}" class="btn btn-primary">
+                        <i class="fas fa-tags me-2"></i>View Categories
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Continue Merging
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #1a7f37;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+}
+
+.category-card {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    border: 2px solid transparent;
+}
+
+.category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.category-card.selected {
+    border-color: var(--primary-color);
+    background-color: rgba(26, 127, 55, 0.05);
+}
+
+.category-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.category-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 1.25rem;
+}
+
+.category-check.d-none {
+    display: none !important;
+}
+
+.category-check:not(.d-none) {
+    display: block !important;
+}
+
+.new-category-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background-color: var(--primary-color);
+}
+
+.icon-option, .color-option {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+}
+
+.icon-option:hover, .color-option:hover {
+    transform: scale(1.1);
+}
+
+.icon-option.selected, .color-option.selected {
+    border-color: var(--primary-color);
+    background-color: rgba(26, 127, 55, 0.1);
+}
+
+.color-option {
+    border-radius: 50%;
+}
+
+.selected-categories-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.selected-category-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+    background-color: white;
+}
+
+.selected-category-item:last-child {
+    margin-bottom: 0;
+}
+
+.selected-category-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.success-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: rgba(40, 167, 69, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--success-color);
+}
+
+.bg-light-warning {
+    background-color: rgba(255, 193, 7, 0.1);
+}
+
+.sticky-top {
+    position: sticky;
+    z-index: 100;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+/* Custom scrollbar */
+.selected-categories-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.selected-categories-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.selected-categories-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+.selected-categories-list::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .category-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .new-category-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.25rem;
+    }
+}
+</style>
+
+<script>
+// State management
+let selectedCategoryIds = new Set();
+let availableIcons = [
+    'utensils', 'car', 'home', 'bolt', 'heartbeat',
+    'shopping-bag', 'film', 'plane', 'bell', 'hand-holding-heart',
+    'church', 'tag', 'hamburger', 'coffee', 'bus',
+    'wifi', 'stethoscope', 'tshirt', 'music', 'gift'
+];
+
+let availableColors = [
+    '#1a7f37', '#28a745', '#20c997', '#17a2b8', '#007bff',
+    '#6610f2', '#6f42c1', '#e83e8c', '#dc3545', '#fd7e14',
+    '#ffc107', '#6c757d', '#343a40', '#007bff', '#6610f2'
+];
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    initializeIconSelector();
+    initializeColorSelector();
+    setupEventListeners();
+    updateUI();
+});
+
+function initializeIconSelector() {
+    const container = document.getElementById('iconSelector');
+    availableIcons.forEach(icon => {
+        const div = document.createElement('div');
+        div.className = 'icon-option';
+        div.innerHTML = `<i class="fas fa-${icon}"></i>`;
+        div.dataset.icon = icon;
+        div.onclick = () => selectIcon(icon);
+        container.appendChild(div);
+    });
+    selectIcon('tag'); // Default selection
+}
+
+function initializeColorSelector() {
+    const container = document.getElementById('colorSelector');
+    availableColors.forEach(color => {
+        const div = document.createElement('div');
+        div.className = 'color-option';
+        div.style.backgroundColor = color;
+        div.dataset.color = color;
+        div.onclick = () => selectColor(color);
+        container.appendChild(div);
+    });
+    selectColor('#1a7f37'); // Default selection
+}
+
+function setupEventListeners() {
+    // Search functionality
+    document.getElementById('categorySearch').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        filterCategories(searchTerm);
+    });
+    
+    // New category name validation
+    document.getElementById('newCategoryName').addEventListener('input', function() {
+        validateForm();
+    });
+    
+    // Merge form submission
+    document.getElementById('mergeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        mergeCategories();
+    });
+    
+    // Delete confirmation
+    document.getElementById('confirmDelete').addEventListener('change', function() {
+        document.getElementById('confirmDeleteBtn').disabled = !this.checked;
+    });
+    
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+        deleteCategories();
+    });
+}
+
+// Category selection
+function toggleCategory(cardElement, categoryId) {
+    if (selectedCategoryIds.has(categoryId)) {
+        selectedCategoryIds.delete(categoryId);
+        cardElement.classList.remove('selected');
+        cardElement.querySelector('.category-check').classList.add('d-none');
+    } else {
+        selectedCategoryIds.add(categoryId);
+        cardElement.classList.add('selected');
+        cardElement.querySelector('.category-check').classList.remove('d-none');
+    }
+    
+    updateUI();
+}
+
+function clearSelection() {
+    selectedCategoryIds.clear();
+    document.querySelectorAll('.category-card').forEach(card => {
+        card.classList.remove('selected');
+        card.querySelector('.category-check').classList.add('d-none');
+    });
+    updateUI();
+}
+
+function filterCategories(searchTerm) {
+    const categories = document.querySelectorAll('.category-card');
+    let hasVisible = false;
+    
+    categories.forEach(card => {
+        const categoryName = card.querySelector('h6').textContent.toLowerCase();
+        const parent = card.closest('.col-md-4');
+        
+        if (searchTerm === '' || categoryName.includes(searchTerm)) {
+            parent.style.display = '';
+            hasVisible = true;
+        } else {
+            parent.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('noResults').classList.toggle('d-none', hasVisible || searchTerm === '');
+}
+
+function clearSearch() {
+    const searchInput = document.getElementById('categorySearch');
+    searchInput.value = '';
+    filterCategories('');
+}
+
+// Icon and color selection
+function selectIcon(icon) {
+    document.querySelectorAll('.icon-option').forEach(opt => {
+        opt.classList.toggle('selected', opt.dataset.icon === icon);
+    });
+    document.getElementById('selectedIcon').value = icon;
+    updateNewCategoryPreview();
+}
+
+function selectColor(color) {
+    document.querySelectorAll('.color-option').forEach(opt => {
+        opt.classList.toggle('selected', opt.dataset.color === color);
+    });
+    document.getElementById('selectedColor').value = color;
+    updateNewCategoryPreview();
+}
+
+// Update UI based on selection
+function updateUI() {
+    const selectedCount = selectedCategoryIds.size;
+    document.getElementById('selectedCount').textContent = `${selectedCount} selected`;
+    
+    const mergeButton = document.getElementById('mergeButton');
+    const deleteButton = document.getElementById('deleteButton');
+    const mergePreview = document.getElementById('mergePreview');
+    
+    if (selectedCount >= 2) {
+        mergeButton.disabled = false;
+        deleteButton.disabled = false;
+        mergePreview.classList.remove('d-none');
+        updateSelectedCategoriesList();
+        updateNewCategoryPreview();
+        validateForm();
+    } else {
+        mergeButton.disabled = true;
+        deleteButton.disabled = true;
+        mergePreview.classList.add('d-none');
+    }
+}
+
+function updateSelectedCategoriesList() {
+    const container = document.getElementById('selectedCategoriesList');
+    container.innerHTML = '';
+    
+    let totalExpenses = 0;
+    let totalAmount = 0;
+    
+    selectedCategoryIds.forEach(categoryId => {
+        const categoryCard = document.querySelector(`.category-card[data-category-id="${categoryId}"]`);
+        if (categoryCard) {
+            const iconDiv = categoryCard.querySelector('.category-icon');
+            const name = categoryCard.querySelector('h6').textContent;
+            const stats = categoryCard.querySelectorAll('.text-muted span');
+            const expenseCount = parseInt(stats[0].textContent.split(' ')[0]) || 0;
+            const amount = parseFloat(stats[1].textContent.replace('₹', '')) || 0;
+            
+            totalExpenses += expenseCount;
+            totalAmount += amount;
+            
+            const item = document.createElement('div');
+            item.className = 'selected-category-item';
+            item.innerHTML = `
+                <div class="selected-category-icon" style="${iconDiv.getAttribute('style')}">
+                    <i class="${iconDiv.querySelector('i').className}"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold">${name}</div>
+                    <small class="text-muted">${expenseCount} expenses • ₹${amount}</small>
+                </div>
+            `;
+            container.appendChild(item);
+        }
+    });
+    
+    document.getElementById('totalExpensesCount').textContent = totalExpenses;
+    document.getElementById('newCategoryStats').textContent = 
+        `${totalExpenses} expenses • ₹${totalAmount}`;
+}
+
+function updateNewCategoryPreview() {
+    const icon = document.getElementById('selectedIcon').value;
+    const color = document.getElementById('selectedColor').value;
+    const name = document.getElementById('newCategoryName').value || 'New Category';
+    
+    document.getElementById('newCategoryIconPreview').innerHTML = 
+        `<i class="fas fa-${icon} text-white"></i>`;
+    document.getElementById('newCategoryIconPreview').style.backgroundColor = color;
+    document.getElementById('newCategoryNamePreview').textContent = name;
+    document.getElementById('newCategoryColorPreview').style.backgroundColor = color;
+}
+
+function validateForm() {
+    const name = document.getElementById('newCategoryName').value.trim();
+    const isValid = name.length > 0 && selectedCategoryIds.size >= 2;
+    
+    document.getElementById('mergeButton').disabled = !isValid;
+    return isValid;
+}
+
+// Merge categories
+async function mergeCategories() {
+    if (!validateForm()) return;
+    
+    const mergeButton = document.getElementById('mergeButton');
+    const originalText = mergeButton.innerHTML;
+    mergeButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Merging...';
+    mergeButton.disabled = true;
+    
+    try {
+        const response = await fetch('/merge_categories', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                category_ids: Array.from(selectedCategoryIds),
+                new_name: document.getElementById('newCategoryName').value.trim(),
+                icon: document.getElementById('selectedIcon').value,
+                color: document.getElementById('selectedColor').value
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('successMessage').textContent = 
+                `Successfully merged ${selectedCategoryIds.size} categories into "${document.getElementById('newCategoryName').value}"`;
+            
+            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+            successModal.show();
+            
+            // Reset form
+            clearSelection();
+            document.getElementById('newCategoryName').value = '';
+            document.getElementById('mergeForm').classList.remove('was-validated');
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred while merging categories.');
+    } finally {
+        mergeButton.innerHTML = originalText;
+        mergeButton.disabled = false;
+    }
+}
+
+// Delete categories
+async function deleteCategories() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+    modal.hide();
+    
+    // In a real implementation, this would call a delete endpoint
+    // For now, just show a message
+    alert(`Note: In a real implementation, this would delete ${selectedCategoryIds.size} categories.`);
+    clearSelection();
+}
+
+// Apply suggestion
+function applySuggestion(categoryIds) {
+    clearSelection();
+    
+    categoryIds.forEach(id => {
+        const card = document.querySelector(`.category-card[data-category-id="${id}"]`);
+        if (card) {
+            toggleCategory(card, id);
+        }
+    });
+    
+    // Suggest a name based on the categories
+    const categories = Array.from(selectedCategoryIds).map(id => {
+        const card = document.querySelector(`.category-card[data-category-id="${id}"]`);
+        return card ? card.querySelector('h6').textContent : '';
+    });
+    
+    // Create a merged name (simple implementation)
+    const mergedName = categories.join(' & ');
+    document.getElementById('newCategoryName').value = mergedName;
+    
+    // Scroll to form
+    document.getElementById('newCategoryName').focus();
+}
+
+// Responsive helper
+function updateForMobile() {
+    if (window.innerWidth < 768) {
+        document.querySelectorAll('.category-card .card-body').forEach(body => {
+            body.classList.add('p-2');
+        });
+    }
+}
+
+// Initialize responsive updates
+window.addEventListener('resize', updateForMobile);
+updateForMobile();
+</script>
+{% endblock %}

@@ -1,0 +1,377 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        <h2>Transaction History</h2>
+        
+        <!-- Filter Controls -->
+        <div class="history-controls">
+            <form method="GET" class="filter-form">
+                <select name="category" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+                
+                <select name="month" onchange="this.form.submit()">
+                    <option value="">All Time</option>
+                    {% for month in months %}
+                    <option value="{{ month }}" {% if request.args.get('month') == month %}selected{% endif %}>{{ month }}</option>
+                    {% endfor %}
+                </select>
+                
+                <input type="text" name="search" placeholder="Search notes..." value="{{ request.args.get('search', '') }}">
+                <button type="submit">Filter</button>
+                <a href="{{ url_for('history') }}" class="secondary">Clear</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-container">
+        {% if txs %}
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Method</th>
+                    <th>Note</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            
+            <tbody>
+                {% for t in txs %}
+                <tr>
+                    <td data-label="Date">{{ t.date.strftime('%b %d') if t.date else t.date }}</td>
+                    <td data-label="Amount">
+                        <div class="amount-cell">
+                            <span class="base-amount">{{ "%.2f"|format(t.base_amount) }} {{ settings.base_currency }}</span>
+                            {% if t.currency != settings.base_currency %}
+                            <small class="raw-amount">{{ t.raw_amount }} {{ t.currency }}</small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td data-label="Category">
+                        <span class="category-badge category-{{ t.category|lower|replace(' ', '-') }}">
+                            {{ t.category }}
+                        </span>
+                    </td>
+                    <td data-label="Method">
+                        <span class="method-icon">
+                            {% if t.payment_method == 'Cash' %}💵
+                            {% elif t.payment_method == 'Card' %}💳
+                            {% elif t.payment_method == 'UPI' %}📱
+                            {% elif t.payment_method == 'Bank' %}🏦
+                            {% else %}💰
+                            {% endif %}
+                        </span>
+                        {{ t.payment_method }}
+                    </td>
+                    <td data-label="Note">{{ t.note or "—" }}</td>
+                    <td data-label="Actions">
+                        <div class="action-buttons">
+                            <a href="{{ url_for('edit_expense', id=t.id) }}" class="btn-icon" title="Edit">✏️</a>
+                            <button onclick="deleteTransaction('{{ t.id }}')" class="btn-icon" title="Delete">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Summary -->
+        <div class="history-summary">
+            <div class="summary-item">
+                <span class="label">Total:</span>
+                <span class="value">{{ "%.2f"|format(txs|sum(attribute='base_amount')) }} {{ settings.base_currency }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Count:</span>
+                <span class="value">{{ txs|length }} transactions</span>
+            </div>
+            {% if request.args.get('category') %}
+            <div class="summary-item">
+                <span class="label">Filter:</span>
+                <span class="value">{{ request.args.get('category') }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="{{ url_for('history', page=page-1, category=request.args.get('category'), month=request.args.get('month'), search=request.args.get('search')) }}">← Previous</a>
+            {% endif %}
+            
+            <span>Page {{ page }} of {{ pages }}</span>
+            
+            {% if page < pages %}
+            <a href="{{ url_for('history', page=page+1, category=request.args.get('category'), month=request.args.get('month'), search=request.args.get('search')) }}">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="empty-state">
+            <p>No transactions found.</p>
+            <a href="{{ url_for('add_expense') }}" class="primary">Add Your First Transaction</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.card-header {
+    margin-bottom: 1.5rem;
+}
+
+.history-controls {
+    margin-top: 1rem;
+}
+
+.filter-form {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-form select,
+.filter-form input {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+}
+
+.filter-form input {
+    flex: 1;
+    min-width: 150px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th {
+    text-align: left;
+    padding: 1rem;
+    background: var(--table-header-bg);
+    color: var(--text-primary);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.history-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.history-table tr:hover {
+    background: var(--hover-bg);
+}
+
+.amount-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.base-amount {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.raw-amount {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.category-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.category-food { background: var(--category-food-bg); color: var(--category-food-text); }
+.category-transport { background: var(--category-transport-bg); color: var(--category-transport-text); }
+.category-shopping { background: var(--category-shopping-bg); color: var(--category-shopping-text); }
+.category-bills { background: var(--category-bills-bg); color: var(--category-bills-text); }
+.category-income { background: var(--category-income-bg); color: var(--category-income-text); }
+
+.method-icon {
+    margin-right: 0.5rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    padding: 0.25rem;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.btn-icon:hover {
+    color: var(--accent-color);
+}
+
+.history-summary {
+    display: flex;
+    gap: 2rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.summary-item {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.summary-item .label {
+    color: var(--text-secondary);
+}
+
+.summary-item .value {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.pagination a {
+    padding: 0.5rem 1rem;
+    background: var(--button-bg);
+    color: var(--button-text);
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.pagination a:hover {
+    background: var(--button-hover-bg);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-secondary);
+}
+
+.empty-state a {
+    margin-top: 1rem;
+}
+
+/* Responsive table */
+@media (max-width: 768px) {
+    .history-table {
+        display: block;
+    }
+    
+    .history-table thead {
+        display: none;
+    }
+    
+    .history-table tr {
+        display: block;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.5rem;
+    }
+    
+    .history-table td {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .history-table td:last-child {
+        border-bottom: none;
+    }
+    
+    .history-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-form input,
+    .filter-form select {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+function deleteTransaction(id) {
+    if (confirm('Are you sure you want to delete this transaction?')) {
+        fetch('/delete/' + id, { method: 'DELETE' })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Failed to delete transaction');
+                }
+            });
+    }
+}
+
+// Add to themes.css if needed:
+/* 
+:root {
+    --table-header-bg: #f8f9fa;
+    --button-bg: #007bff;
+    --button-text: white;
+    --button-hover-bg: #0056b3;
+    --category-food-bg: #d4edda;
+    --category-food-text: #155724;
+    --category-transport-bg: #fff3cd;
+    --category-transport-text: #856404;
+    --category-shopping-bg: #f8d7da;
+    --category-shopping-text: #721c24;
+    --category-bills-bg: #d1ecf1;
+    --category-bills-text: #0c5460;
+    --category-income-bg: #cce5ff;
+    --category-income-text: #004085;
+}
+*/
+</script>
+
+{% endblock %}

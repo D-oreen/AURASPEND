@@ -1,0 +1,522 @@
+<!-- templates/auraspend_setup.html -->
+{% extends "layout.html" %}
+{% block title %}AuraSpend Setup{% endblock %}
+
+{% block content %}
+<div class="setup-container container">
+  <!-- Hero Section -->
+  <div class="setup-hero">
+    <div class="setup-hero__icon">⚡</div>
+    <h1 class="setup-hero__title">Welcome to AuraSpend</h1>
+    <p class="setup-hero__subtitle">
+      Wisdom-based budgeting with daily Scripture guidance
+    </p>
+  </div>
+
+  <!-- Setup Form -->
+  <div class="setup-card">
+    <form method="POST" action="{{ url_for('auraspend_setup') }}" class="setup-form">
+      <!-- Total Budget -->
+      <div class="form-group">
+        <label for="total_budget" class="form-label">
+          <span class="form-label__icon">💰</span>
+          Total Budget Amount
+        </label>
+        <div class="input-group">
+          <span class="input-group__prefix">{{ current_user.base_currency }}</span>
+          <input 
+            type="number" 
+            id="total_budget" 
+            name="total_budget" 
+            class="form-input" 
+            required 
+            step="0.01" 
+            min="1"
+            placeholder="0.00"
+            aria-label="Total budget amount"
+          >
+        </div>
+        <div class="form-hint">
+          The total amount you want to budget for this period
+        </div>
+      </div>
+
+      <!-- Duration -->
+      <div class="form-group">
+        <label for="duration_days" class="form-label">
+          <span class="form-label__icon">📅</span>
+          Duration
+        </label>
+        <div class="input-group">
+          <input 
+            type="number" 
+            id="duration_days" 
+            name="duration_days" 
+            class="form-input" 
+            required 
+            min="1" 
+            max="365"
+            value="30"
+            placeholder="Number of days"
+            aria-label="Duration in days"
+          >
+          <span class="input-group__suffix">days</span>
+        </div>
+        <div class="form-hint">
+          How many days should this budget last? (30 days = 1 month)
+        </div>
+      </div>
+
+      <!-- Summary Preview -->
+      <div class="form-preview">
+        <h3 class="form-preview__title">Your Setup Preview</h3>
+        <div class="form-preview__grid">
+          <div class="preview-item">
+            <span class="preview-item__label">Daily Limit</span>
+            <span class="preview-item__value" id="preview-daily">-</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-item__label">Monthly Projection</span>
+            <span class="preview-item__value" id="preview-monthly">-</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-item__label">End Date</span>
+            <span class="preview-item__value" id="preview-enddate">-</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-item__label">Verses Pool</span>
+            <span class="preview-item__value">3 Context Types</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary btn--large btn--full">
+          <span class="btn__icon">🚀</span>
+          Start AuraSpend Journey
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- How It Works -->
+  <div class="features-section">
+    <h2 class="features-section__title">How AuraSpend Works</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-card__icon">📖</div>
+        <h3 class="feature-card__title">Context-Aware Verses</h3>
+        <p class="feature-card__description">
+          Receive Scripture verses tailored to your spending situation:
+          overspent, warning, or disciplined.
+        </p>
+        <ul class="feature-card__list">
+          <li><strong>🟢 Discipline:</strong> Proverbs 21:20</li>
+          <li><strong>🟡 Warning:</strong> Proverbs 27:23</li>
+          <li><strong>🔴 Overspent:</strong> Luke 14:28</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card__icon">🔄</div>
+        <h3 class="feature-card__title">Auto-Recalculating Limits</h3>
+        <p class="feature-card__description">
+          Daily limits update automatically after every expense.
+          No guesswork, just wisdom-based pacing.
+        </p>
+        <div class="feature-card__formula">
+          <code>new_daily_limit = remaining_balance ÷ remaining_days</code>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card__icon">💡</div>
+        <h3 class="feature-card__title">Gentle Guidance</h3>
+        <p class="feature-card__description">
+          Suggestions only appear when your buffer drops below 7 days.
+          No shame, just practical wisdom.
+        </p>
+        <div class="feature-card__example">
+          "Consider a temporary side job this week"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Testimonial -->
+  <div class="testimonial-section">
+    <blockquote class="testimonial">
+      <p class="testimonial__text">
+        "AuraSpend helped me see budgeting not as restriction, but as wisdom.
+        The verses remind me that God cares about how I steward what He's given."
+      </p>
+      <footer class="testimonial__footer">
+        <cite class="testimonial__author">— Sarah M., 3 months using AuraSpend</cite>
+      </footer>
+    </blockquote>
+  </div>
+</div>
+
+<style>
+/* Setup Container */
+.setup-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+/* Hero Section */
+.setup-hero {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding: 2rem 1rem;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border-radius: 16px;
+  color: white;
+}
+
+.setup-hero__icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.setup-hero__title {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.setup-hero__subtitle {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Setup Card */
+.setup-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 2.5rem;
+  margin-bottom: 3rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Form Styles */
+.form-group {
+  margin-bottom: 2rem;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--text-color);
+}
+
+.form-label__icon {
+  font-size: 1.2rem;
+}
+
+.input-group {
+  display: flex;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.input-group:focus-within {
+  border-color: var(--primary-color);
+}
+
+.input-group__prefix,
+.input-group__suffix {
+  padding: 0.875rem 1rem;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.input-group__prefix {
+  border-right: 2px solid var(--border-color);
+}
+
+.input-group__suffix {
+  border-left: 2px solid var(--border-color);
+}
+
+.form-input {
+  flex: 1;
+  border: none;
+  padding: 0.875rem 1rem;
+  font-size: 1rem;
+  background: transparent;
+  color: var(--text-color);
+  min-width: 0;
+}
+
+.form-input:focus {
+  outline: none;
+}
+
+.form-hint {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Form Preview */
+.form-preview {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 2rem 0;
+}
+
+.form-preview__title {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: var(--text-color);
+}
+
+.form-preview__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.preview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.preview-item__label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.preview-item__value {
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+/* Form Actions */
+.form-actions {
+  margin-top: 2.5rem;
+}
+
+.btn--full {
+  width: 100%;
+  justify-content: center;
+}
+
+.btn--large {
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+}
+
+/* Features Section */
+.features-section {
+  margin-bottom: 3rem;
+}
+
+.features-section__title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  color: var(--text-color);
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.feature-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.feature-card__icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.feature-card__title {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-color);
+}
+
+.feature-card__description {
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.feature-card__list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0;
+}
+
+.feature-card__list li {
+  padding: 0.25rem 0;
+  color: var(--text-muted);
+}
+
+.feature-card__formula,
+.feature-card__example {
+  background: var(--bg-secondary);
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+  font-family: monospace;
+  color: var(--text-color);
+}
+
+/* Testimonial */
+.testimonial-section {
+  margin-top: 3rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, var(--bg-secondary), transparent);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.testimonial__text {
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--text-color);
+  margin-bottom: 1rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.testimonial__author {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .setup-hero__title {
+    font-size: 2rem;
+  }
+  
+  .setup-card {
+    padding: 1.5rem;
+  }
+  
+  .form-preview__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-preview__grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .btn--large {
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const budgetInput = document.getElementById('total_budget');
+  const daysInput = document.getElementById('duration_days');
+  const dailyPreview = document.getElementById('preview-daily');
+  const monthlyPreview = document.getElementById('preview-monthly');
+  const endDatePreview = document.getElementById('preview-enddate');
+  
+  function updatePreview() {
+    const budget = parseFloat(budgetInput.value) || 0;
+    const days = parseInt(daysInput.value) || 30;
+    
+    if (budget > 0 && days > 0) {
+      // Calculate daily limit
+      const daily = budget / days;
+      dailyPreview.textContent = `{{ current_user.base_currency }} ${daily.toFixed(2)}`;
+      
+      // Calculate monthly projection (30 days)
+      const monthly = daily * 30;
+      monthlyPreview.textContent = `{{ current_user.base_currency }} ${monthly.toFixed(2)}`;
+      
+      // Calculate end date
+      const today = new Date();
+      const endDate = new Date(today);
+      endDate.setDate(today.getDate() + days);
+      endDatePreview.textContent = endDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    } else {
+      dailyPreview.textContent = '-';
+      monthlyPreview.textContent = '-';
+      endDatePreview.textContent = '-';
+    }
+  }
+  
+  // Update preview on input
+  [budgetInput, daysInput].forEach(input => {
+    input.addEventListener('input', updatePreview);
+    input.addEventListener('change', updatePreview);
+  });
+  
+  // Initial preview
+  updatePreview();
+  
+  // Form submission validation
+  const form = document.querySelector('.setup-form');
+  form.addEventListener('submit', function(e) {
+    const budget = parseFloat(budgetInput.value);
+    const days = parseInt(daysInput.value);
+    
+    if (!budget || budget <= 0) {
+      e.preventDefault();
+      alert('Please enter a valid budget amount greater than 0.');
+      budgetInput.focus();
+      return;
+    }
+    
+    if (!days || days <= 0 || days > 365) {
+      e.preventDefault();
+      alert('Please enter a duration between 1 and 365 days.');
+      daysInput.focus();
+      return;
+    }
+    
+    // Optional: Show confirmation
+    const confirmMessage = `You're about to set a ${days}-day budget of ${budget.toFixed(2)} ${'{{ current_user.base_currency }}'}.\n\nYour daily limit will be ${(budget/days).toFixed(2)} ${'{{ current_user.base_currency }}'}.\n\nProceed?`;
+    if (!confirm(confirmMessage)) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
+{% endblock %}

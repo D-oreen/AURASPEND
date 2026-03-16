@@ -1,0 +1,890 @@
+<!-- templates/expenses.html -->
+{% extends "layout.html" %}
+
+{% block title %}Expense Tracking - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Expense Dashboard</h2>
+            <p class="text-muted">Track spending with biblical stewardship</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary" id="toggleDarkMode">
+                <i class="fas fa-moon"></i>
+            </button>
+            <a href="{{ url_for('export_csv') }}" class="btn btn-outline-primary">
+                <i class="fas fa-download me-2"></i>Export
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card summary-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Weekly Remaining</h6>
+                            <h3 class="fw-bold text-success">₹{{ summary.weekly_remaining }}</h3>
+                            <small class="text-muted">of ₹{{ summary.weekly_budget }} budget</small>
+                        </div>
+                        <div class="icon-circle bg-light-success">
+                            <i class="fas fa-calendar-week text-success"></i>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" style="height: 6px;">
+                        <div class="progress-bar bg-success" 
+                             style="width: {{ (summary.weekly_spent/summary.weekly_budget*100)|round(1) if summary.weekly_budget > 0 else 0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card summary-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Monthly Remaining</h6>
+                            <h3 class="fw-bold text-primary">₹{{ summary.monthly_remaining }}</h3>
+                            <small class="text-muted">of ₹{{ summary.monthly_budget }} budget</small>
+                        </div>
+                        <div class="icon-circle bg-light-primary">
+                            <i class="fas fa-calendar-alt text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" style="height: 6px;">
+                        <div class="progress-bar bg-primary" 
+                             style="width: {{ (summary.monthly_spent/summary.monthly_budget*100)|round(1) if summary.monthly_budget > 0 else 0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card summary-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Today's Spending</h6>
+                            <h3 class="fw-bold {% if summary.today_spent > 1000 %}text-danger{% else %}text-warning{% endif %}">
+                                ₹{{ summary.today_spent }}
+                            </h3>
+                            <small class="text-muted">{{ summary.today_count }} transactions</small>
+                        </div>
+                        <div class="icon-circle bg-light-warning">
+                            <i class="fas fa-rupee-sign text-warning"></i>
+                        </div>
+                    </div>
+                    {% if summary.today_spent > 1000 %}
+                    <div class="mt-2">
+                        <small class="text-danger"><i class="fas fa-exclamation-triangle me-1"></i>High spending today</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card summary-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Net Balance</h6>
+                            <h3 class="fw-bold {% if summary.net_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                ₹{{ summary.net_balance }}
+                            </h3>
+                            <small class="text-muted">Income: ₹{{ summary.monthly_income }}</small>
+                        </div>
+                        <div class="icon-circle bg-light-info">
+                            <i class="fas fa-balance-scale text-info"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="{% if summary.net_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            <i class="fas fa-arrow-{% if summary.net_balance >= 0 %}up{% else %}down{% endif %} me-1"></i>
+                            {{ summary.net_percentage }}% vs expenses
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row g-4">
+        <!-- Left Column: Add Expense & Recent Transactions -->
+        <div class="col-lg-8">
+            <!-- Add Expense/Income Section -->
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0 fw-bold">Add Transaction</h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-primary active" id="expenseBtn">
+                                <i class="fas fa-minus-circle me-2"></i>Expense
+                            </button>
+                            <button type="button" class="btn btn-outline-success" id="incomeBtn">
+                                <i class="fas fa-plus-circle me-2"></i>Income
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <form id="transactionForm" method="POST" action="{{ url_for('add_expense') }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Amount</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           name="amount" 
+                                           placeholder="0.00" 
+                                           step="0.01" 
+                                           required>
+                                    <span class="input-group-text">
+                                        <span id="convertedAmount">≈ $0</span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select" name="currency" id="currencySelect">
+                                    <option value="INR" selected>Indian Rupee (INR)</option>
+                                    <option value="USD">US Dollar (USD)</option>
+                                    <option value="EUR">Euro (EUR)</option>
+                                    <option value="GBP">British Pound (GBP)</option>
+                                    <option value="AED">UAE Dirham (AED)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" name="category" id="categorySelect" required>
+                                    <option value="">Select category</option>
+                                    <optgroup label="Essential">
+                                        <option value="food">Food & Dining</option>
+                                        <option value="transport">Transportation</option>
+                                        <option value="housing">Housing & Rent</option>
+                                        <option value="utilities">Utilities</option>
+                                        <option value="health">Healthcare</option>
+                                    </optgroup>
+                                    <optgroup label="Lifestyle">
+                                        <option value="shopping">Shopping</option>
+                                        <option value="entertainment">Entertainment</option>
+                                        <option value="travel">Travel</option>
+                                        <option value="subscriptions">Subscriptions</option>
+                                    </optgroup>
+                                    <optgroup label="Spiritual">
+                                        <option value="giving">Giving & Tithes</option>
+                                        <option value="ministry">Ministry Support</option>
+                                    </optgroup>
+                                    <optgroup label="Income">
+                                        <option value="salary">Salary</option>
+                                        <option value="freelance">Freelance</option>
+                                        <option value="gift">Gifts</option>
+                                        <option value="investment">Investment Returns</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Payment Method</label>
+                                <select class="form-select" name="payment_method" required>
+                                    <option value="">Select method</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="card">Credit/Debit Card</option>
+                                    <option value="bank">Bank Transfer</option>
+                                    <option value="income">Income</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <label class="form-label">Description</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="description" 
+                                       placeholder="What was this for? (e.g., Groceries, Salary, Gift)">
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-between">
+                                    <button type="button" class="btn btn-outline-secondary" id="checkWasteful">
+                                        <i class="fas fa-search me-2"></i>Check Wastefulness
+                                    </button>
+                                    <button type="submit" class="btn btn-primary px-4">
+                                        <i class="fas fa-save me-2"></i>Add Transaction
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0 fw-bold">Recent Transactions</h5>
+                        <div class="d-flex gap-2">
+                            <select class="form-select form-select-sm w-auto" id="filterCategory">
+                                <option value="">All Categories</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat|title }}</option>
+                                {% endfor %}
+                            </select>
+                            <select class="form-select form-select-sm w-auto" id="filterMethod">
+                                <option value="">All Methods</option>
+                                {% for method in payment_methods %}
+                                <option value="{{ method }}">{{ method|title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTable">
+                                {% for transaction in recent_transactions %}
+                                <tr class="{% if transaction.type == 'income' %}table-success{% endif %}">
+                                    <td>{{ transaction.date.strftime('%d %b') }}</td>
+                                    <td>
+                                        {{ transaction.description }}
+                                        {% if transaction.is_wasteful %}
+                                        <span class="badge bg-warning ms-2">Wasteful</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            <i class="fas fa-{{ transaction.category_icon }} me-1"></i>
+                                            {{ transaction.category|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="{% if transaction.type == 'income' %}text-success{% else %}text-danger{% endif %} fw-semibold">
+                                            {{ transaction.currency_symbol }}{{ transaction.amount }}
+                                        </span>
+                                        <small class="text-muted d-block">
+                                            ≈ ₹{{ transaction.converted_amount }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            <i class="fas fa-{{ transaction.method_icon }} me-1"></i>
+                                            {{ transaction.payment_method|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="deleteTransaction({{ transaction.id }})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Charts, Insights, & Spiritual -->
+        <div class="col-lg-4">
+            <!-- Spending Insights -->
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4">Spending Insights</h5>
+                    
+                    <!-- Category Breakdown -->
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-3">Category Breakdown</h6>
+                        <div id="categoryChart" style="height: 200px;"></div>
+                    </div>
+                    
+                    <!-- Top Spending Category -->
+                    <div class="alert alert-light border">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-chart-bar fa-2x text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">Highest Expense</h6>
+                                <p class="mb-0">{{ insights.highest_category }}: ₹{{ insights.highest_amount }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Average Daily -->
+                    <div class="alert alert-light border">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-calculator fa-2x text-success"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">Daily Average</h6>
+                                <p class="mb-0">₹{{ insights.daily_average }}/day this week</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Limits -->
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0 fw-bold">Category Limits</h5>
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#limitsModal">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                    
+                    {% for limit in category_limits %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>{{ limit.category|title }}</span>
+                            <small class="text-muted">₹{{ limit.spent }} / ₹{{ limit.limit }}</small>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar 
+                                {% if limit.percentage > 90 %}bg-danger
+                                {% elif limit.percentage > 75 %}bg-warning
+                                {% else %}bg-success{% endif %}" 
+                                style="width: {{ limit.percentage }}%">
+                            </div>
+                        </div>
+                        {% if limit.percentage > 90 %}
+                        <small class="text-danger mt-1">
+                            <i class="fas fa-exclamation-circle me-1"></i>Over budget!
+                        </small>
+                        {% elif limit.percentage > 75 %}
+                        <small class="text-warning mt-1">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Almost at limit
+                        </small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Biblical Wisdom & Motivation -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0 fw-bold">Biblical Wisdom</h5>
+                        <select class="form-select form-select-sm w-auto" id="verseTheme">
+                            <option value="provision">God's Provision</option>
+                            <option value="stewardship">Stewardship</option>
+                            <option value="wisdom">Wisdom</option>
+                            <option value="contentment">Contentment</option>
+                            <option value="planning">Planning</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Verse of the Day -->
+                    <div class="verse-card p-3 mb-3 rounded">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-bible text-primary mt-1 me-3"></i>
+                            <div>
+                                <p class="mb-2 fst-italic">"{{ daily_verse.text }}"</p>
+                                <footer class="blockquote-footer">{{ daily_verse.reference }}</footer>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Motivational Message -->
+                    <div class="motivation-card p-3 rounded border">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-heart text-danger mt-1 me-3"></i>
+                            <div>
+                                <h6 class="mb-2">Stewardship Reminder</h6>
+                                <p class="mb-0 small">{{ motivational_message }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Savings Challenge -->
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="mb-3">Savings Challenge</h6>
+                        <div class="challenge-card p-3 rounded border">
+                            <h6 class="mb-2">No-Spend Day Challenge</h6>
+                            <p class="small text-muted mb-2">Avoid unnecessary expenses for one day this week</p>
+                            <div class="progress mb-2" style="height: 6px;">
+                                <div class="progress-bar bg-info" style="width: {{ challenge.progress }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ challenge.days_completed }}/7 days completed</small>
+                            <button class="btn btn-sm btn-outline-info w-100 mt-2">
+                                <i class="fas fa-flag-checkered me-2"></i>Join Challenge
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testimony Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4">Faithful Stewardship Stories</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="testimony-card p-3 border rounded h-100">
+                                <div class="d-flex align-items-start mb-3">
+                                    <div class="avatar me-3 bg-light-primary rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Priya M.</h6>
+                                        <small class="text-muted">Saved ₹15,000 in 3 months</small>
+                                    </div>
+                                </div>
+                                <p class="mb-0 small">"AuraSpend helped me see wasteful spending. I redirected that money to giving and saving. God is faithful!"</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="testimony-card p-3 border rounded h-100">
+                                <div class="d-flex">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-3">Share Your Story</h6>
+                                        <textarea class="form-control mb-2" 
+                                                  rows="3" 
+                                                  placeholder="How has God helped you with finances?"></textarea>
+                                        <button class="btn btn-sm btn-outline-primary w-100">
+                                            <i class="fas fa-paper-plane me-2"></i>Share Testimony
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Limits Modal -->
+<div class="modal fade" id="limitsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Set Category Limits</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-4">Set monthly limits for each category to stay on track.</p>
+                <form id="limitsForm">
+                    {% for category in all_categories %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ category|title }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" 
+                                   class="form-control" 
+                                   name="limit_{{ category }}" 
+                                   placeholder="Monthly limit"
+                                   value="{{ category_limits_dict[category] if category in category_limits_dict else '' }}">
+                            <span class="input-group-text">/month</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveLimits()">Save Limits</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Wasteful Checker Modal -->
+<div class="modal fade" id="wastefulModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Spending Analysis</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-search-dollar fa-3x text-warning mb-3"></i>
+                    <h6>Potential Waste Detected</h6>
+                </div>
+                <p>You've spent <strong>₹{{ wasteful_analysis.amount }}</strong> on <strong>{{ wasteful_analysis.category }}</strong> this week.</p>
+                <p class="text-muted small">This is {{ wasteful_analysis.percentage }}% of your weekly budget for this category.</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Would you like to set a limit for this category?
+                </div>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" onclick="setCategoryLimit('{{ wasteful_analysis.category }}')">
+                        Set Limit
+                    </button>
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Maybe Later
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #1a7f37;
+    --primary-light: #e8f5e9;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+}
+
+[data-theme="dark"] {
+    background-color: #1a1a2e;
+    color: #e6e6e6;
+}
+
+[data-theme="dark"] .card {
+    background-color: #162447;
+    border-color: #1f4068;
+}
+
+[data-theme="dark"] .text-muted {
+    color: #b0b0b0 !important;
+}
+
+.summary-card {
+    border-radius: 16px;
+    transition: transform 0.3s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+}
+
+.icon-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bg-light-success { background-color: rgba(40, 167, 69, 0.1); }
+.bg-light-primary { background-color: rgba(26, 127, 55, 0.1); }
+.bg-light-warning { background-color: rgba(255, 193, 7, 0.1); }
+.bg-light-info { background-color: rgba(23, 162, 184, 0.1); }
+.bg-light-danger { background-color: rgba(220, 53, 69, 0.1); }
+
+.verse-card {
+    background: linear-gradient(135deg, rgba(26, 127, 55, 0.05), rgba(26, 127, 55, 0.1));
+    border-left: 3px solid var(--primary-color);
+}
+
+.motivation-card {
+    background-color: rgba(255, 193, 7, 0.05);
+}
+
+.challenge-card {
+    background-color: rgba(23, 162, 184, 0.05);
+}
+
+.testimony-card {
+    background-color: rgba(26, 127, 55, 0.03);
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+
+.table th {
+    border-top: none;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    padding: 0.35em 0.65em;
+    font-weight: 500;
+    border-radius: 8px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .summary-card .icon-circle {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .summary-card h3 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+// Initialize variables
+let exchangeRates = {
+    'INR': 1,
+    'USD': 83.5,
+    'EUR': 89.2,
+    'GBP': 105.8,
+    'AED': 22.7
+};
+
+let isExpense = true;
+let isDarkMode = localStorage.getItem('darkMode') === 'true';
+
+// Initialize dark mode
+if (isDarkMode) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('toggleDarkMode').innerHTML = '<i class="fas fa-sun"></i>';
+}
+
+// Toggle dark mode
+document.getElementById('toggleDarkMode').addEventListener('click', function() {
+    isDarkMode = !isDarkMode;
+    localStorage.setItem('darkMode', isDarkMode);
+    
+    if (isDarkMode) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        this.innerHTML = '<i class="fas fa-sun"></i>';
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        this.innerHTML = '<i class="fas fa-moon"></i>';
+    }
+});
+
+// Toggle expense/income
+document.getElementById('expenseBtn').addEventListener('click', function() {
+    isExpense = true;
+    this.classList.add('active');
+    document.getElementById('incomeBtn').classList.remove('active');
+    updateCategoryOptions();
+});
+
+document.getElementById('incomeBtn').addEventListener('click', function() {
+    isExpense = false;
+    this.classList.add('active');
+    document.getElementById('expenseBtn').classList.remove('active');
+    updateCategoryOptions();
+});
+
+function updateCategoryOptions() {
+    const categorySelect = document.getElementById('categorySelect');
+    const paymentSelect = document.querySelector('select[name="payment_method"]');
+    
+    if (isExpense) {
+        // Show expense categories
+        for (let optgroup of categorySelect.children) {
+            optgroup.style.display = optgroup.label === 'Income' ? 'none' : '';
+        }
+        // Update payment methods
+        paymentSelect.innerHTML = `
+            <option value="">Select method</option>
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="card">Credit/Debit Card</option>
+            <option value="bank">Bank Transfer</option>
+            <option value="other">Other</option>
+        `;
+    } else {
+        // Show income categories
+        for (let optgroup of categorySelect.children) {
+            optgroup.style.display = optgroup.label === 'Income' ? '' : 'none';
+        }
+        // Update payment methods
+        paymentSelect.innerHTML = `
+            <option value="">Select method</option>
+            <option value="income" selected>Income</option>
+            <option value="bank">Bank Transfer</option>
+            <option value="cash">Cash</option>
+            <option value="other">Other</option>
+        `;
+    }
+}
+
+// Currency conversion
+document.querySelector('input[name="amount"]').addEventListener('input', function() {
+    const amount = parseFloat(this.value) || 0;
+    const currency = document.getElementById('currencySelect').value;
+    const baseCurrency = 'INR';
+    
+    if (currency === baseCurrency) {
+        document.getElementById('convertedAmount').textContent = '≈ $' + (amount / 83.5).toFixed(2);
+    } else {
+        const inrAmount = amount * exchangeRates[currency];
+        document.getElementById('convertedAmount').textContent = '≈ ₹' + inrAmount.toFixed(2);
+    }
+});
+
+document.getElementById('currencySelect').addEventListener('change', function() {
+    document.querySelector('input[name="amount"]').dispatchEvent(new Event('input'));
+});
+
+// Wasteful expense checker
+document.getElementById('checkWasteful').addEventListener('click', function() {
+    const amount = parseFloat(document.querySelector('input[name="amount"]').value) || 0;
+    const category = document.getElementById('categorySelect').value;
+    
+    if (!amount || !category) {
+        alert('Please enter amount and category first');
+        return;
+    }
+    
+    // Simulate wasteful analysis (in real app, this would come from backend)
+    const wastefulAnalysis = {
+        amount: amount,
+        category: category,
+        percentage: Math.round((amount / 1000) * 100) // Simplified calculation
+    };
+    
+    // Show modal (you'd populate with real data)
+    const modal = new bootstrap.Modal(document.getElementById('wastefulModal'));
+    modal.show();
+});
+
+// Filter transactions
+document.getElementById('filterCategory').addEventListener('change', filterTransactions);
+document.getElementById('filterMethod').addEventListener('change', filterTransactions);
+
+function filterTransactions() {
+    const category = document.getElementById('filterCategory').value;
+    const method = document.getElementById('filterMethod').value;
+    
+    // In a real app, this would make an AJAX request to the backend
+    console.log('Filtering by:', { category, method });
+    // For now, we'll just show a message
+    alert('Filter functionality would load filtered transactions from server');
+}
+
+// Category Chart (simplified)
+function renderCategoryChart() {
+    const data = {
+        labels: ['Food', 'Transport', 'Shopping', 'Giving', 'Entertainment'],
+        datasets: [{
+            data: [30, 20, 25, 15, 10],
+            backgroundColor: [
+                '#FF6384',
+                '#36A2EB',
+                '#FFCE56',
+                '#1a7f37',
+                '#9966FF'
+            ]
+        }]
+    };
+    
+    // This would use Chart.js in a real implementation
+    console.log('Category chart data:', data);
+}
+
+// Save category limits
+function saveLimits() {
+    const form = document.getElementById('limitsForm');
+    const formData = new FormData(form);
+    const limits = {};
+    
+    for (let [key, value] of formData.entries()) {
+        if (value) {
+            limits[key.replace('limit_', '')] = parseFloat(value);
+        }
+    }
+    
+    console.log('Saving limits:', limits);
+    // In real app: send to backend
+    localStorage.setItem('categoryLimits', JSON.stringify(limits));
+    
+    bootstrap.Modal.getInstance(document.getElementById('limitsModal')).hide();
+    alert('Limits saved successfully!');
+}
+
+// Delete transaction
+function deleteTransaction(id) {
+    if (confirm('Are you sure you want to delete this transaction?')) {
+        console.log('Deleting transaction:', id);
+        // In real app: send DELETE request to backend
+        alert('Transaction deleted (this would be permanent in real app)');
+    }
+}
+
+// Set category limit from wasteful modal
+function setCategoryLimit(category) {
+    const limit = prompt(`Set monthly limit for ${category}:`, '1000');
+    if (limit && !isNaN(limit)) {
+        console.log(`Setting limit for ${category}: ₹${limit}`);
+        // Save to backend
+        bootstrap.Modal.getInstance(document.getElementById('wastefulModal')).hide();
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    updateCategoryOptions();
+    renderCategoryChart();
+    
+    // Check if offline
+    if (!navigator.onLine) {
+        document.body.classList.add('offline-mode');
+        alert('You are offline. Changes will sync when you reconnect.');
+    }
+    
+    // Load saved limits
+    const savedLimits = localStorage.getItem('categoryLimits');
+    if (savedLimits) {
+        console.log('Loaded limits:', JSON.parse(savedLimits));
+    }
+});
+
+// Offline detection
+window.addEventListener('online', function() {
+    document.body.classList.remove('offline-mode');
+    console.log('Back online - syncing data...');
+});
+
+window.addEventListener('offline', function() {
+    document.body.classList.add('offline-mode');
+    console.log('Offline mode activated');
+});
+</script>
+{% endblock %}

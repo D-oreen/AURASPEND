@@ -1,0 +1,542 @@
+<!-- templates/edit_budget.html -->
+{% extends "layout.html" %}
+
+{% block title %}Edit Budget — AuraSpend{% endblock %}
+
+{% block content %}
+<div class="budget-form-container">
+  <div class="budget-form-card">
+    <header class="form-header">
+      <h1 class="form-title">
+        <i class="fas fa-edit me-2"></i>Edit Budget
+      </h1>
+      <p class="form-subtitle">
+        Update your spending limit
+      </p>
+    </header>
+
+    <div class="form-body">
+      <form method="POST" action="{{ url_for('add_budget') }}" class="budget-form">
+        <input type="hidden" name="category_id" value="{{ budget.category_id if budget.category_id else '' }}">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Budget Info -->
+        <div class="budget-info-card">
+          <div class="info-row">
+            <div class="info-label">Budget Type:</div>
+            <div class="info-value">
+              {% if budget.category_id %}
+                <span class="badge bg-success">Category Budget</span>
+                <span class="ms-2">{{ category.name if category else 'Category' }}</span>
+              {% else %}
+                <span class="badge bg-primary">Total Budget</span>
+              {% endif %}
+            </div>
+          </div>
+          
+          <div class="info-row">
+            <div class="info-label">Period:</div>
+            <div class="info-value">
+              <span class="badge {% if budget.period == 'monthly' %}bg-info{% else %}bg-warning{% endif %}">
+                {{ budget.period|title }}
+              </span>
+            </div>
+          </div>
+          
+          <div class="info-row">
+            <div class="info-label">Current Amount:</div>
+            <div class="info-value">
+              <strong>{{ "%.2f"|format(budget.amount) }} TSh</strong>
+            </div>
+          </div>
+          
+          {% if budget.spending is defined %}
+          <div class="info-row">
+            <div class="info-label">Already Spent:</div>
+            <div class="info-value text-danger">
+              {{ "%.2f"|format(budget.spending) }} TSh
+            </div>
+          </div>
+          
+          <div class="info-row">
+            <div class="info-label">Remaining:</div>
+            <div class="info-value {% if budget.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+              {{ "%.2f"|format(budget.remaining) }} TSh
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Budget Details -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="fas fa-cog me-2"></i>Update Budget Details
+          </h3>
+          
+          <div class="row">
+            <!-- Period Selection -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="period" class="form-label">
+                  <i class="fas fa-calendar me-2"></i>Budget Period
+                </label>
+                <select class="form-select" id="period" name="period" required>
+                  <option value="monthly" {% if budget.period == 'monthly' %}selected{% endif %}>Monthly</option>
+                  <option value="weekly" {% if budget.period == 'weekly' %}selected{% endif %}>Weekly</option>
+                </select>
+                <div class="form-text">
+                  Changing period will reset the budget cycle
+                </div>
+              </div>
+            </div>
+            
+            <!-- Amount Input -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="amount" class="form-label">
+                  <i class="fas fa-money-bill-wave me-2"></i>New Budget Amount
+                </label>
+                <div class="input-group">
+                  <input type="number" class="form-control" id="amount" name="amount" 
+                         value="{{ "%.2f"|format(budget.amount) }}" 
+                         step="0.01" min="0" placeholder="0.00" required>
+                  <span class="input-group-text">TSh</span>
+                </div>
+                <div class="form-text">
+                  Enter the new maximum amount
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- New Estimated Daily Spending -->
+          <div class="budget-estimate">
+            <div class="estimate-card">
+              <div class="estimate-icon">
+                <i class="fas fa-calculator"></i>
+              </div>
+              <div class="estimate-content">
+                <h6>New Estimated Daily Spending</h6>
+                <div class="estimate-amount">
+                  <span id="dailyEstimate">
+                    {% if budget.period == 'monthly' %}
+                      {{ "%.2f"|format(budget.amount / 30) }}
+                    {% else %}
+                      {{ "%.2f"|format(budget.amount / 7) }}
+                    {% endif %}
+                  </span>
+                  <span class="currency">TSh/day</span>
+                </div>
+                <small>Based on your new budget</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning Message -->
+        {% if budget.spending is defined and budget.spending > 0 %}
+        <div class="alert alert-warning">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle me-3 fs-4"></i>
+            <div>
+              <strong>Note:</strong> You've already spent {{ "%.2f"|format(budget.spending) }} TSh this period.
+              If you set a budget lower than this amount, it will show as exceeded.
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <a href="{{ url_for('budgets') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-times me-2"></i>Cancel
+          </a>
+          <div class="action-buttons">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-2"></i>Update Budget
+            </button>
+          </div>
+        </div>
+
+        <!-- Spiritual Note -->
+        <div class="spiritual-note">
+          <div class="verse-card">
+            <div class="verse-icon">
+              <i class="fas fa-pray"></i>
+            </div>
+            <div class="verse-content">
+              <blockquote class="verse-text">
+                "The wise store up choice food and olive oil, but fools gulp theirs down."
+              </blockquote>
+              <cite class="verse-reference">Proverbs 21:20 (NIV)</cite>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Calculate daily estimate
+  const periodSelect = document.getElementById('period');
+  const amountInput = document.getElementById('amount');
+  const dailyEstimate = document.getElementById('dailyEstimate');
+  
+  function calculateDailyEstimate() {
+    const amount = parseFloat(amountInput.value) || 0;
+    const period = periodSelect.value;
+    
+    let daily = 0;
+    if (period === 'monthly') {
+      daily = amount / 30; // Average month
+    } else if (period === 'weekly') {
+      daily = amount / 7;
+    }
+    
+    dailyEstimate.textContent = daily.toFixed(2);
+  }
+  
+  if (periodSelect && amountInput && dailyEstimate) {
+    periodSelect.addEventListener('change', calculateDailyEstimate);
+    amountInput.addEventListener('input', calculateDailyEstimate);
+  }
+  
+  // Form validation
+  const form = document.querySelector('.budget-form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      const amount = parseFloat(document.getElementById('amount').value);
+      
+      // Validate amount
+      if (amount <= 0) {
+        e.preventDefault();
+        alert('Please enter a valid budget amount greater than 0.');
+        document.getElementById('amount').focus();
+        return false;
+      }
+      
+      return true;
+    });
+  }
+});
+</script>
+
+<style>
+.budget-form-container {
+  min-height: calc(100vh - 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.budget-form-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 800px;
+  overflow: hidden;
+}
+
+.form-header {
+  padding: 2rem 2rem 1rem;
+  text-align: center;
+  background: linear-gradient(135deg, #1a7f37 0%, #1a5276 100%);
+  color: white;
+}
+
+.form-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-subtitle {
+  opacity: 0.9;
+  font-size: 1rem;
+}
+
+.form-body {
+  padding: 2rem;
+}
+
+/* Budget Info Card */
+.budget-info-card {
+  background: #f8f9ff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border-left: 4px solid #1a7f37;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e1e5e9;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.info-value {
+  color: #34495e;
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 2px solid #f1f2f6;
+}
+
+.form-section:last-of-type {
+  border-bottom: none;
+}
+
+.section-title {
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  font-size: 1.3rem;
+}
+
+/* Form Elements */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.form-control,
+.form-select {
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  padding: 10px 15px;
+  width: 100%;
+  transition: all 0.3s;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #1a7f37;
+  box-shadow: 0 0 0 3px rgba(26, 127, 55, 0.1);
+  outline: none;
+}
+
+.input-group .form-control {
+  border-right: none;
+}
+
+.input-group-text {
+  background: #f8f9ff;
+  border: 2px solid #e1e5e9;
+  border-left: none;
+  color: #1a7f37;
+  font-weight: 600;
+}
+
+.form-text {
+  color: #7f8c8d;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+/* Budget Estimate */
+.budget-estimate {
+  margin-top: 2rem;
+}
+
+.estimate-card {
+  background: #f0f9f0;
+  border-radius: 10px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-left: 4px solid #1a7f37;
+}
+
+.estimate-icon {
+  font-size: 1.5rem;
+  color: #1a7f37;
+}
+
+.estimate-content h6 {
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.estimate-amount {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1a7f37;
+  margin-bottom: 0.25rem;
+}
+
+.estimate-amount .currency {
+  font-size: 1rem;
+  color: #7f8c8d;
+  margin-left: 0.5rem;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #f1f2f6;
+}
+
+.btn {
+  padding: 10px 25px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.btn-outline-secondary {
+  border: 2px solid #95a5a6;
+  color: #95a5a6;
+}
+
+.btn-outline-secondary:hover {
+  background: #95a5a6;
+  color: white;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #1a7f37 0%, #1a5276 100%);
+  border: none;
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(26, 127, 55, 0.3);
+}
+
+/* Alert */
+.alert-warning {
+  background: #fff3cd;
+  border: 1px solid #ffecb5;
+  border-radius: 8px;
+  padding: 1rem;
+  color: #856404;
+  margin: 1.5rem 0;
+}
+
+/* Spiritual Note */
+.spiritual-note {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #f1f2f6;
+}
+
+.verse-card {
+  background: #f8f9ff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.verse-icon {
+  font-size: 1.5rem;
+  color: #1a7f37;
+}
+
+.verse-content {
+  flex: 1;
+}
+
+.verse-text {
+  font-style: italic;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+
+.verse-reference {
+  font-weight: 600;
+  color: #1a7f37;
+  font-style: normal;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .budget-form-container {
+    padding: 1rem;
+  }
+  
+  .budget-form-card {
+    border-radius: 15px;
+  }
+  
+  .form-header {
+    padding: 1.5rem 1rem;
+  }
+  
+  .form-body {
+    padding: 1.5rem;
+  }
+  
+  .info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .form-actions .btn {
+    width: 100%;
+  }
+  
+  .verse-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+</style>
+{% endblock %}

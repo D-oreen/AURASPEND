@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>Profile</h2>
+
+<div class="profile-card">
+  <p><strong>Name:</strong> {{ user.name }}</p>
+  <p><strong>Email:</strong> {{ user.email }}</p>
+  <p><strong>Currency Preference:</strong> {{ user.currency }}</p>
+</div>
+
+<hr>
+
+<h3>About AuraSpend</h3>
+<p>
+  AuraSpend is a lightweight personal expense tracker designed to make budgeting simple and beautiful.
+  Track your spending, set budgets, and stay in control with your pastel-themed dashboard.
+</p>
+
+<p><em>Version 1.0</em></p>
+{% endblock %}

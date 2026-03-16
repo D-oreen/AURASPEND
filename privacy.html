@@ -1,0 +1,901 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="privacy-page">
+    <!-- Header -->
+    <div class="privacy-header">
+        <h1>Privacy Policy</h1>
+        <p class="privacy-subtitle">Last Updated: {{ now.strftime('%B %d, %Y') }}</p>
+        <div class="privacy-badge">
+            <span class="badge-icon" aria-hidden="true">🔒</span>
+            <span>Your Privacy Matters</span>
+        </div>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="summary-card">
+        <h2>In a Nutshell</h2>
+        <div class="summary-content">
+            <div class="summary-item">
+                <span class="summary-icon" aria-hidden="true">💾</span>
+                <div class="summary-text">
+                    <h3>Data Storage</h3>
+                    <p>All your data is stored locally on your device. We don't have access to it.</p>
+                </div>
+            </div>
+            <div class="summary-item">
+                <span class="summary-icon" aria-hidden="true">🌐</span>
+                <div class="summary-text">
+                    <h3>Internet Use</h3>
+                    <p>Only used for fetching exchange rates. No personal data is sent.</p>
+                </div>
+            </div>
+            <div class="summary-item">
+                <span class="summary-icon" aria-hidden="true">📱</span>
+                <div class="summary-text">
+                    <h3>No Tracking</h3>
+                    <p>We don't track you, don't use analytics, and don't show ads.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="privacy-content">
+        <!-- Introduction -->
+        <section class="privacy-section">
+            <h2>1. Introduction</h2>
+            <p>Welcome to AuraSpend. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you about how we look after your personal data when you use our application and tell you about your privacy rights.</p>
+            <p>AuraSpend is designed with privacy as a core principle. We believe your financial data should remain private and under your control.</p>
+        </section>
+
+        <!-- Data Collection -->
+        <section class="privacy-section">
+            <h2>2. What Data We Collect</h2>
+            
+            <div class="data-category">
+                <h3>Data You Provide Directly</h3>
+                <ul>
+                    <li><strong>Financial Transactions:</strong> Amounts, dates, categories, payment methods, and notes you enter</li>
+                    <li><strong>Budgets:</strong> Budget amounts and time periods you set</li>
+                    <li><strong>Categories:</strong> Custom spending categories you create</li>
+                    <li><strong>Settings:</strong> Currency preferences and theme settings</li>
+                    <li><strong>PIN:</strong> Encrypted PIN for app access (hashed, not stored in plain text)</li>
+                </ul>
+            </div>
+            
+            <div class="data-category">
+                <h3>Automatically Collected Data</h3>
+                <ul>
+                    <li><strong>Usage Data:</strong> Basic app usage for crash reporting (optional)</li>
+                    <li><strong>Device Information:</strong> Basic device info for compatibility</li>
+                </ul>
+            </div>
+            
+            <div class="data-category">
+                <h3>What We Never Collect</h3>
+                <ul>
+                    <li>Personal identification information (name, email, phone number)</li>
+                    <li>Location data</li>
+                    <li>Contact lists or address books</li>
+                    <li>Photos or media files</li>
+                    <li>Credit card or bank account numbers</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Data Storage -->
+        <section class="privacy-section">
+            <h2>3. How We Store Your Data</h2>
+            
+            <div class="storage-info">
+                <div class="storage-method">
+                    <h3>Local Storage</h3>
+                    <p>All your transaction data, budgets, and settings are stored <strong>locally on your device</strong> in an encrypted SQLite database.</p>
+                    <div class="storage-details">
+                        <p><strong>Location:</strong> Device storage only</p>
+                        <p><strong>Encryption:</strong> Database file is encrypted</p>
+                        <p><strong>Backup:</strong> Included in your device backups</p>
+                    </div>
+                </div>
+                
+                <div class="storage-method">
+                    <h3>No Cloud Storage</h3>
+                    <p>We do <strong>not</strong> store your data on our servers or in the cloud. Your data never leaves your device unless you explicitly export it.</p>
+                </div>
+            </div>
+            
+            <div class="important-note">
+                <h4>⚠️ Important Note</h4>
+                <p>If you uninstall AuraSpend or lose your device, your data will be lost unless you've exported it or it's included in your device backup.</p>
+            </div>
+        </section>
+
+        <!-- Data Sharing -->
+        <section class="privacy-section">
+            <h2>4. Data Sharing & Third Parties</h2>
+            
+            <div class="sharing-table">
+                <div class="table-header">
+                    <div class="table-cell"><strong>Third Party</strong></div>
+                    <div class="table-cell"><strong>Purpose</strong></div>
+                    <div class="table-cell"><strong>Data Shared</strong></div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="table-cell">Exchange Rate APIs</div>
+                    <div class="table-cell">Currency conversion</div>
+                    <div class="table-cell">Currency codes only (e.g., "USD", "INR")</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="table-cell">Crash Reporting*</div>
+                    <div class="table-cell">App stability</div>
+                    <div class="table-cell">Anonymous crash data</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="table-cell">None</div>
+                    <div class="table-cell">Analytics</div>
+                    <div class="table-cell">We don't use analytics services</div>
+                </div>
+                
+                <div class="table-row">
+                    <div class="table-cell">None</div>
+                    <div class="table-cell">Advertising</div>
+                    <div class="table-cell">We don't show ads or use ad networks</div>
+                </div>
+            </div>
+            
+            <p class="footnote">*Crash reporting is optional and can be disabled in settings.</p>
+        </section>
+
+        <!-- Your Rights -->
+        <section class="privacy-section">
+            <h2>5. Your Data Rights</h2>
+            
+            <div class="rights-grid">
+                <div class="right-card">
+                    <span class="right-icon" aria-hidden="true">👁️</span>
+                    <h3>Right to Access</h3>
+                    <p>You can view all your data within the app or export it anytime.</p>
+                </div>
+                
+                <div class="right-card">
+                    <span class="right-icon" aria-hidden="true">✏️</span>
+                    <h3>Right to Modify</h3>
+                    <p>You can edit or delete any transaction or data point.</p>
+                </div>
+                
+                <div class="right-card">
+                    <span class="right-icon" aria-hidden="true">🗑️</span>
+                    <h3>Right to Delete</h3>
+                    <p>You can delete all your data instantly using the reset function.</p>
+                </div>
+                
+                <div class="right-card">
+                    <span class="right-icon" aria-hidden="true">📥</span>
+                    <h3>Right to Export</h3>
+                    <p>You can export all your data in CSV or JSON format.</p>
+                </div>
+            </div>
+            
+            <div class="control-actions">
+                <h3>How to Exercise Your Rights</h3>
+                <div class="action-list">
+                    <div class="action-item">
+                        <strong>Export Data:</strong> Go to Settings → Data & Backup → Export
+                    </div>
+                    <div class="action-item">
+                        <strong>Delete Data:</strong> Go to Settings → Danger Zone → Reset All Data
+                    </div>
+                    <div class="action-item">
+                        <strong>Edit Data:</strong> Go to History → Click edit icon on any transaction
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security -->
+        <section class="privacy-section">
+            <h2>6. Security Measures</h2>
+            
+            <div class="security-features">
+                <div class="security-item">
+                    <h3>Local Encryption</h3>
+                    <p>Your database file is encrypted using industry-standard algorithms.</p>
+                </div>
+                
+                <div class="security-item">
+                    <h3>PIN Protection</h3>
+                    <p>Optional PIN adds another layer of security. PINs are hashed, not stored.</p>
+                </div>
+                
+                <div class="security-item">
+                    <h3>No Network Transmission</h3>
+                    <p>Your financial data is never sent over the internet.</p>
+                </div>
+                
+                <div class="security-item">
+                    <h3>Regular Updates</h3>
+                    <p>We regularly update the app to patch security vulnerabilities.</p>
+                </div>
+            </div>
+            
+            <div class="security-warning">
+                <h4>⚠️ Your Responsibility</h4>
+                <p>While we implement strong security measures, you should also:</p>
+                <ul>
+                    <li>Keep your device updated</li>
+                    <li>Use a strong device password</li>
+                    <li>Regularly export backups</li>
+                    <li>Keep the app updated to the latest version</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Changes to Policy -->
+        <section class="privacy-section">
+            <h2>7. Changes to This Policy</h2>
+            <p>We may update our privacy policy from time to time. We will notify you of any changes by:</p>
+            <ul>
+                <li>Posting the new privacy policy on this page</li>
+                <li>Updating the "Last Updated" date at the top</li>
+                <li>Showing a notification in the app for major changes</li>
+            </ul>
+            <p>You are advised to review this privacy policy periodically for any changes.</p>
+        </section>
+
+        <!-- Contact -->
+        <section class="privacy-section">
+            <h2>8. Contact Us</h2>
+            <p>If you have any questions about this privacy policy, please contact us:</p>
+            
+            <div class="contact-info">
+                <div class="contact-method">
+                    <span class="contact-icon" aria-hidden="true">📧</span>
+                    <div>
+                        <strong>Email:</strong>
+                        <p>privacy@auraspend.com</p>
+                    </div>
+                </div>
+                
+                <div class="contact-method">
+                    <span class="contact-icon" aria-hidden="true">🌐</span>
+                    <div>
+                        <strong>Website:</strong>
+                        <p>auraspend.com/privacy</p>
+                    </div>
+                </div>
+                
+                <div class="contact-method">
+                    <span class="contact-icon" aria-hidden="true">🐙</span>
+                    <div>
+                        <strong>GitHub:</strong>
+                        <p>github.com/auraspend/issues</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="response-note">
+                <p>We aim to respond to all privacy-related inquiries within 48 hours.</p>
+            </div>
+        </section>
+
+        <!-- Agreement -->
+        <div class="agreement-card">
+            <div class="agreement-content">
+                <h3>Your Agreement</h3>
+                <p>By using AuraSpend, you acknowledge that you have read and understood this privacy policy and agree to its terms.</p>
+                <div class="agreement-actions">
+                    <a href="{{ url_for('settings') }}" class="btn btn--outline">App Settings</a>
+                    <a href="{{ url_for('export_csv') }}" class="btn btn--primary">Export My Data</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.privacy-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Header */
+.privacy-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-top: 1rem;
+}
+
+.privacy-header h1 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 2.5rem;
+}
+
+.privacy-subtitle {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.privacy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    border-radius: 50px;
+    font-weight: 500;
+}
+
+.badge-icon {
+    font-size: 1.25rem;
+}
+
+/* Summary Card */
+.summary-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 3rem;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.summary-card h2 {
+    margin: 0 0 2rem 0;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.summary-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.summary-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.summary-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.summary-text h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+
+.summary-text p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Main Content */
+.privacy-content {
+    line-height: 1.6;
+}
+
+.privacy-section {
+    margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.privacy-section:last-child {
+    border-bottom: none;
+}
+
+.privacy-section h2 {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-primary);
+    font-size: 1.75rem;
+}
+
+.privacy-section h3 {
+    margin: 1.5rem 0 0.75rem 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+}
+
+.privacy-section p {
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.privacy-section ul {
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+}
+
+.privacy-section li {
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+/* Data Categories */
+.data-category {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: var(--accent-soft);
+    border-radius: 12px;
+}
+
+.data-category h3 {
+    margin-top: 0;
+    color: var(--accent-color);
+}
+
+/* Storage Info */
+.storage-info {
+    display: grid;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.storage-method {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.storage-details {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--accent-soft);
+    border-radius: 8px;
+}
+
+.storage-details p {
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+}
+
+.important-note {
+    padding: 1.5rem;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border-radius: 12px;
+    border-left: 4px solid var(--warning-color);
+}
+
+.important-note h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--warning-text);
+}
+
+/* Sharing Table */
+.sharing-table {
+    margin: 1.5rem 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table-header,
+.table-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.table-header {
+    background: var(--table-header-bg);
+    font-weight: 600;
+}
+
+.table-cell {
+    padding: 1rem;
+    border-right: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.table-cell:last-child {
+    border-right: none;
+}
+
+.table-row:nth-child(even) {
+    background: var(--accent-soft);
+}
+
+.footnote {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-top: 1rem;
+}
+
+/* Rights Grid */
+.rights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.right-card {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s ease;
+}
+
+.right-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.right-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.right-card h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+}
+
+.right-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.control-actions {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--accent-soft);
+    border-radius: 12px;
+}
+
+.action-list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.action-item {
+    padding: 0.75rem;
+    background: var(--card-bg);
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+/* Security Features */
+.security-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.security-item {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.security-item h3 {
+    margin-top: 0;
+    color: var(--success-color);
+}
+
+.security-warning {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border-radius: 12px;
+    border-left: 4px solid var(--warning-color);
+}
+
+.security-warning h4 {
+    margin: 0 0 0.75rem 0;
+    color: var(--warning-text);
+}
+
+.security-warning ul {
+    margin: 0.75rem 0 0 0;
+}
+
+/* Contact Info */
+.contact-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.contact-method {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.contact-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.contact-method strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+}
+
+.contact-method p {
+    margin: 0;
+    color: var(--accent-color);
+}
+
+.response-note {
+    padding: 1rem;
+    background: var(--info-bg);
+    color: var(--info-text);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* Agreement Card */
+.agreement-card {
+    margin: 3rem 0;
+    padding: 2.5rem;
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 2px solid var(--border-color);
+    text-align: center;
+}
+
+.agreement-content h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.agreement-content p {
+    max-width: 600px;
+    margin: 0 auto 2rem auto;
+    color: var(--text-secondary);
+}
+
+.agreement-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.btn--primary {
+    background: var(--accent-color);
+    color: white;
+    border: none;
+}
+
+.btn--primary:hover {
+    background: var(--accent-color-dark);
+    color: white;
+}
+
+.btn--outline {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn--outline:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .privacy-header h1 {
+        font-size: 2rem;
+    }
+    
+    .summary-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-header,
+    .table-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .table-cell:last-child {
+        border-bottom: none;
+    }
+    
+    .rights-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .contact-info {
+        grid-template-columns: 1fr;
+    }
+    
+    .agreement-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .privacy-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .summary-card,
+    .privacy-section {
+        padding: 1.5rem;
+    }
+    
+    .security-features {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            
+            const target = document.querySelector(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    
+    // Add print-friendly functionality
+    const printBtn = document.createElement('button');
+    printBtn.innerHTML = '🖨️ Print Policy';
+    printBtn.className = 'btn btn--outline';
+    printBtn.style.marginTop = '1rem';
+    printBtn.addEventListener('click', function() {
+        window.print();
+    });
+    
+    const header = document.querySelector('.privacy-header');
+    if (header) {
+        header.appendChild(printBtn);
+    }
+    
+    // Add table of contents functionality
+    const sections = document.querySelectorAll('.privacy-section h2');
+    if (sections.length > 0) {
+        const toc = document.createElement('div');
+        toc.className = 'table-of-contents';
+        toc.innerHTML = '<h3>Table of Contents</h3><ul></ul>';
+        
+        const tocList = toc.querySelector('ul');
+        sections.forEach(section => {
+            const id = section.textContent.toLowerCase().replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+            section.id = id;
+            
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = `#${id}`;
+            a.textContent = section.textContent;
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            
+            li.appendChild(a);
+            tocList.appendChild(li);
+        });
+        
+        const summaryCard = document.querySelector('.summary-card');
+        if (summaryCard) {
+            summaryCard.parentNode.insertBefore(toc, summaryCard.nextSibling);
+        }
+        
+        // Add styles for TOC
+        const style = document.createElement('style');
+        style.textContent = `
+            .table-of-contents {
+                margin: 2rem 0;
+                padding: 1.5rem;
+                background: var(--card-bg);
+                border-radius: 12px;
+                border: 1px solid var(--border-color);
+            }
+            .table-of-contents h3 {
+                margin: 0 0 1rem 0;
+                color: var(--text-primary);
+            }
+            .table-of-contents ul {
+                margin: 0;
+                padding-left: 1.5rem;
+                list-style: decimal;
+            }
+            .table-of-contents li {
+                margin-bottom: 0.5rem;
+            }
+            .table-of-contents a {
+                color: var(--accent-color);
+                text-decoration: none;
+            }
+            .table-of-contents a:hover {
+                text-decoration: underline;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Add "Back to Top" button
+    const backToTop = document.createElement('button');
+    backToTop.innerHTML = '↑ Back to Top';
+    backToTop.className = 'btn btn--outline';
+    backToTop.style.position = 'fixed';
+    backToTop.style.bottom = '2rem';
+    backToTop.style.right = '2rem';
+    backToTop.style.zIndex = '100';
+    backToTop.style.display = 'none';
+    backToTop.style.padding = '0.75rem 1rem';
+    
+    backToTop.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    document.body.appendChild(backToTop);
+    
+    // Show/hide back to top button
+    window.addEventListener('scroll', function() {
+        if (window.scrollY > 500) {
+            backToTop.style.display = 'block';
+        } else {
+            backToTop.style.display = 'none';
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,955 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="terms-page">
+    <!-- Header -->
+    <div class="terms-header">
+        <h1>Terms of Service</h1>
+        <p class="terms-subtitle">Last Updated: {{ now.strftime('%B %d, %Y') }}</p>
+        <div class="terms-badge">
+            <span class="badge-icon" aria-hidden="true">📜</span>
+            <span>Please read carefully</span>
+        </div>
+    </div>
+
+    <!-- Quick Summary -->
+    <div class="summary-card">
+        <h2>Key Points</h2>
+        <div class="key-points">
+            <div class="key-point">
+                <span class="point-icon" aria-hidden="true">✅</span>
+                <div>
+                    <h3>Free to Use</h3>
+                    <p>AuraSpend is completely free with no hidden costs.</p>
+                </div>
+            </div>
+            <div class="key-point">
+                <span class="point-icon" aria-hidden="true">📱</span>
+                <div>
+                    <h3>Local Data</h3>
+                    <p>Your data stays on your device. You control it.</p>
+                </div>
+            </div>
+            <div class="key-point">
+                <span class="point-icon" aria-hidden="true">⚖️</span>
+                <div>
+                    <h3>No Warranty</h3>
+                    <p>Provided "as is" without guarantees.</p>
+                </div>
+            </div>
+            <div class="key-point">
+                <span class="point-icon" aria-hidden="true">💡</span>
+                <div>
+                    <h3>Not Financial Advice</h3>
+                    <p>For tracking only, not financial guidance.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acceptance Section -->
+    <div class="acceptance-banner">
+        <p><strong>By using AuraSpend, you agree to these terms.</strong> If you disagree, please do not use the app.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="terms-content">
+        <!-- 1. Acceptance -->
+        <section class="terms-section" id="acceptance">
+            <h2>1. Acceptance of Terms</h2>
+            <p>By accessing or using AuraSpend ("the Application"), you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this Application.</p>
+            <p>The materials contained in this Application are protected by applicable copyright and trademark law.</p>
+        </section>
+
+        <!-- 2. Use License -->
+        <section class="terms-section" id="license">
+            <h2>2. Use License</h2>
+            
+            <div class="license-details">
+                <h3>Permission is granted to:</h3>
+                <ul>
+                    <li>Use AuraSpend for personal, non-commercial purposes</li>
+                    <li>Download and install the Application on your personal devices</li>
+                    <li>Make personal backups of your data</li>
+                </ul>
+            </div>
+            
+            <div class="license-details">
+                <h3>This license does <u>not</u> permit you to:</h3>
+                <ul>
+                    <li>Modify, copy, or redistribute the Application</li>
+                    <li>Use the Application for any commercial purpose</li>
+                    <li>Attempt to decompile or reverse engineer any software</li>
+                    <li>Remove any copyright or proprietary notations</li>
+                    <li>Transfer the materials to another person or "mirror" the materials</li>
+                </ul>
+            </div>
+            
+            <p>This license shall automatically terminate if you violate any of these restrictions and may be terminated by us at any time. Upon terminating your use, you must destroy any downloaded materials in your possession.</p>
+        </section>
+
+        <!-- 3. User Responsibilities -->
+        <section class="terms-section" id="responsibilities">
+            <h2>3. User Responsibilities</h2>
+            
+            <div class="responsibility-grid">
+                <div class="responsibility-card">
+                    <h3>Account Security</h3>
+                    <p>You are responsible for maintaining the confidentiality of your PIN and device security.</p>
+                </div>
+                
+                <div class="responsibility-card">
+                    <h3>Data Backup</h3>
+                    <p>You are responsible for regularly exporting and backing up your data.</p>
+                </div>
+                
+                <div class="responsibility-card">
+                    <h3>Lawful Use</h3>
+                    <p>You agree to use AuraSpend only for lawful purposes and in accordance with these Terms.</p>
+                </div>
+                
+                <div class="responsibility-card">
+                    <h3>Accurate Information</h3>
+                    <p>You agree to provide accurate information when using the Application.</p>
+                </div>
+            </div>
+            
+            <div class="prohibited-uses">
+                <h3>Prohibited Uses</h3>
+                <p>You agree not to use AuraSpend to:</p>
+                <ul>
+                    <li>Violate any applicable laws or regulations</li>
+                    <li>Infringe upon the rights of others</li>
+                    <li>Engage in any fraudulent or deceptive activity</li>
+                    <li>Interfere with or disrupt the Application</li>
+                    <li>Introduce viruses, malware, or other harmful code</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 4. Disclaimer -->
+        <section class="terms-section" id="disclaimer">
+            <h2>4. Disclaimer & Limitations</h2>
+            
+            <div class="disclaimer-card important">
+                <h3>⚠️ Important Disclaimer</h3>
+                <p><strong>AuraSpend is not a financial advisor.</strong> The Application is provided for personal expense tracking and budgeting purposes only. It does not provide financial advice, investment recommendations, or tax guidance.</p>
+            </div>
+            
+            <div class="limitations">
+                <h3>Limitations of Liability</h3>
+                <p>In no event shall AuraSpend or its developers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on AuraSpend.</p>
+                
+                <div class="limitation-list">
+                    <div class="limitation-item">
+                        <h4>No Financial Guarantees</h4>
+                        <p>We do not guarantee that using AuraSpend will improve your financial situation.</p>
+                    </div>
+                    
+                    <div class="limitation-item">
+                        <h4>Data Accuracy</h4>
+                        <p>We are not responsible for any errors in data entry or calculation.</p>
+                    </div>
+                    
+                    <div class="limitation-item">
+                        <h4>Third-Party Services</h4>
+                        <p>We are not responsible for third-party services (e.g., exchange rate APIs).</p>
+                    </div>
+                    
+                    <div class="limitation-item">
+                        <h4>Data Loss</h4>
+                        <p>We are not liable for any loss of data due to device failure, user error, or app issues.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="warranty-disclaimer">
+                <h3>No Warranties</h3>
+                <p>The materials on AuraSpend are provided on an 'as is' basis. We make no warranties, expressed or implied, and hereby disclaim and negate all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
+            </div>
+        </section>
+
+        <!-- 5. Intellectual Property -->
+        <section class="terms-section" id="ip">
+            <h2>5. Intellectual Property</h2>
+            
+            <div class="ip-details">
+                <div class="ip-item">
+                    <h3>Our Rights</h3>
+                    <ul>
+                        <li>The AuraSpend name, logo, and design are our property</li>
+                        <li>Source code is protected by copyright</li>
+                        <li>User interface and user experience designs are proprietary</li>
+                    </ul>
+                </div>
+                
+                <div class="ip-item">
+                    <h3>Your Rights</h3>
+                    <ul>
+                        <li>You retain all rights to your personal data</li>
+                        <li>You can export and use your data as you wish</li>
+                        <li>You maintain ownership of all transaction information you enter</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="open-source">
+                <h3>Open Source Components</h3>
+                <p>AuraSpend may include open source software components. These components are used in accordance with their respective licenses, which can be viewed in the Application's about section or source code repository.</p>
+            </div>
+        </section>
+
+        <!-- 6. Termination -->
+        <section class="terms-section" id="termination">
+            <h2>6. Termination</h2>
+            
+            <div class="termination-details">
+                <div class="termination-by-user">
+                    <h3>Termination by You</h3>
+                    <p>You may stop using AuraSpend at any time. To delete your data:</p>
+                    <ol>
+                        <li>Export your data (Settings → Data & Backup → Export)</li>
+                        <li>Reset all data (Settings → Danger Zone → Reset All Data)</li>
+                        <li>Uninstall the Application from your device</li>
+                    </ol>
+                </div>
+                
+                <div class="termination-by-us">
+                    <h3>Termination by Us</h3>
+                    <p>We may terminate or suspend your access to AuraSpend immediately, without prior notice or liability, for any reason, including without limitation if you breach these Terms.</p>
+                    <p>Upon termination, your right to use the Application will cease immediately.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Modifications -->
+        <section class="terms-section" id="modifications">
+            <h2>7. Modifications to Terms</h2>
+            
+            <p>We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion.</p>
+            
+            <div class="modification-process">
+                <h3>How We Notify You</h3>
+                <ul>
+                    <li>Updated "Last Updated" date at the top of these Terms</li>
+                    <li>In-app notification for significant changes</li>
+                    <li>Email notification if you've provided an email address</li>
+                    <li>Posting on our website or GitHub repository</li>
+                </ul>
+            </div>
+            
+            <div class="continuation-clause">
+                <p><strong>By continuing to access or use AuraSpend after any revisions become effective, you agree to be bound by the revised terms.</strong> If you do not agree to the new terms, you are no longer authorized to use AuraSpend.</p>
+            </div>
+        </section>
+
+        <!-- 8. Governing Law -->
+        <section class="terms-section" id="governing-law">
+            <h2>8. Governing Law</h2>
+            
+            <p>These Terms shall be governed and construed in accordance with the laws of [Your Country/State], without regard to its conflict of law provisions.</p>
+            
+            <div class="jurisdiction-note">
+                <p>Our failure to enforce any right or provision of these Terms will not be considered a waiver of those rights. If any provision of these Terms is held to be invalid or unenforceable by a court, the remaining provisions of these Terms will remain in effect.</p>
+            </div>
+        </section>
+
+        <!-- 9. Contact Information -->
+        <section class="terms-section" id="contact">
+            <h2>9. Contact Information</h2>
+            
+            <p>If you have any questions about these Terms, please contact us:</p>
+            
+            <div class="contact-methods">
+                <div class="contact-method">
+                    <span class="contact-icon" aria-hidden="true">📧</span>
+                    <div>
+                        <strong>Email:</strong>
+                        <p>terms@auraspend.com</p>
+                    </div>
+                </div>
+                
+                <div class="contact-method">
+                    <span class="contact-icon" aria-hidden="true">🌐</span>
+                    <div>
+                        <strong>Website:</strong>
+                        <p>auraspend.com/terms</p>
+                    </div>
+                </div>
+                
+                <div class="contact-method">
+                    <span class="contact-icon" aria-hidden="true">🐙</span>
+                    <div>
+                        <strong>GitHub:</strong>
+                        <p>github.com/auraspend</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="response-time">
+                <p><small>We aim to respond to all terms-related inquiries within 72 hours.</small></p>
+            </div>
+        </section>
+
+        <!-- Agreement -->
+        <div class="agreement-section">
+            <div class="agreement-box">
+                <h3>Your Agreement</h3>
+                <p>By using AuraSpend, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.</p>
+                
+                <div class="agreement-checkboxes">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="agree-read" disabled checked>
+                        <label for="agree-read">I have read these Terms of Service</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="agree-understand" disabled checked>
+                        <label for="agree-understand">I understand these Terms of Service</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="agree-accept" disabled checked>
+                        <label for="agree-accept">I accept these Terms of Service</label>
+                    </div>
+                </div>
+                
+                <div class="agreement-actions">
+                    <a href="{{ url_for('privacy') }}" class="btn btn--outline">Privacy Policy</a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn--primary">Continue to App</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.terms-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Header */
+.terms-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-top: 1rem;
+}
+
+.terms-header h1 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 2.5rem;
+}
+
+.terms-subtitle {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.terms-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    border-radius: 50px;
+    font-weight: 500;
+}
+
+.badge-icon {
+    font-size: 1.25rem;
+}
+
+/* Summary Card */
+.summary-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.summary-card h2 {
+    margin: 0 0 1.5rem 0;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.key-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.key-point {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.point-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.key-point h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.key-point p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Acceptance Banner */
+.acceptance-banner {
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+    text-align: center;
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Main Content */
+.terms-content {
+    line-height: 1.6;
+}
+
+.terms-section {
+    margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.terms-section:last-child {
+    border-bottom: none;
+}
+
+.terms-section h2 {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-primary);
+    font-size: 1.75rem;
+}
+
+.terms-section h3 {
+    margin: 1.5rem 0 0.75rem 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+}
+
+.terms-section p {
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.terms-section ul,
+.terms-section ol {
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+}
+
+.terms-section li {
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+/* License Details */
+.license-details {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: var(--accent-soft);
+    border-radius: 12px;
+}
+
+.license-details h3 {
+    margin-top: 0;
+    color: var(--accent-color);
+}
+
+/* Responsibility Grid */
+.responsibility-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.responsibility-card {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.responsibility-card h3 {
+    margin-top: 0;
+    color: var(--success-color);
+}
+
+/* Prohibited Uses */
+.prohibited-uses {
+    padding: 1.5rem;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border-radius: 12px;
+    border-left: 4px solid var(--warning-color);
+}
+
+.prohibited-uses h3 {
+    color: var(--warning-text);
+    margin-top: 0;
+}
+
+/* Disclaimer */
+.disclaimer-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.disclaimer-card.important {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border-left: 4px solid var(--warning-color);
+}
+
+.disclaimer-card h3 {
+    color: var(--warning-text);
+    margin-top: 0;
+}
+
+.limitation-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.limitation-item {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.limitation-item h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--error-color);
+    font-size: 1rem;
+}
+
+.warranty-disclaimer {
+    padding: 1.5rem;
+    background: var(--info-bg);
+    color: var(--info-text);
+    border-radius: 12px;
+    border-left: 4px solid var(--info-color);
+    margin-top: 2rem;
+}
+
+.warranty-disclaimer h3 {
+    color: var(--info-text);
+    margin-top: 0;
+}
+
+/* IP Details */
+.ip-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin: 1.5rem 0;
+}
+
+.ip-item {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.ip-item h3 {
+    margin-top: 0;
+    color: var(--accent-color);
+}
+
+.open-source {
+    padding: 1.5rem;
+    background: var(--accent-soft);
+    border-radius: 12px;
+    margin-top: 2rem;
+}
+
+/* Termination */
+.termination-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin: 1.5rem 0;
+}
+
+.termination-by-user,
+.termination-by-us {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.termination-by-user h3 {
+    color: var(--success-color);
+}
+
+.termination-by-us h3 {
+    color: var(--warning-color);
+}
+
+/* Modifications */
+.modification-process {
+    padding: 1.5rem;
+    background: var(--accent-soft);
+    border-radius: 12px;
+    margin: 1.5rem 0;
+}
+
+.continuation-clause {
+    padding: 1.5rem;
+    background: var(--info-bg);
+    color: var(--info-text);
+    border-radius: 12px;
+    border-left: 4px solid var(--info-color);
+    margin-top: 1.5rem;
+}
+
+/* Contact Methods */
+.contact-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.contact-method {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.contact-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.contact-method strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+}
+
+.contact-method p {
+    margin: 0;
+    color: var(--accent-color);
+}
+
+.response-time {
+    padding: 1rem;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* Agreement Section */
+.agreement-section {
+    margin: 3rem 0;
+}
+
+.agreement-box {
+    padding: 2.5rem;
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 2px solid var(--border-color);
+    text-align: center;
+}
+
+.agreement-box h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.agreement-box p {
+    max-width: 600px;
+    margin: 0 auto 2rem auto;
+    color: var(--text-secondary);
+}
+
+.agreement-checkboxes {
+    max-width: 400px;
+    margin: 0 auto 2rem auto;
+    text-align: left;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: var(--accent-soft);
+    border-radius: 8px;
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--accent-color);
+}
+
+.checkbox-item label {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.agreement-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.btn--primary {
+    background: var(--accent-color);
+    color: white;
+    border: none;
+}
+
+.btn--primary:hover {
+    background: var(--accent-color-dark);
+    color: white;
+}
+
+.btn--outline {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn--outline:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .terms-header h1 {
+        font-size: 2rem;
+    }
+    
+    .key-points {
+        grid-template-columns: 1fr;
+    }
+    
+    .responsibility-grid,
+    .limitation-list,
+    .ip-details,
+    .termination-details,
+    .contact-methods {
+        grid-template-columns: 1fr;
+    }
+    
+    .agreement-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .terms-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .summary-card,
+    .terms-section {
+        padding: 1.5rem;
+    }
+    
+    .agreement-box {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            
+            const target = document.querySelector(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    
+    // Add print functionality
+    const printBtn = document.createElement('button');
+    printBtn.innerHTML = '🖨️ Print Terms';
+    printBtn.className = 'btn btn--outline';
+    printBtn.style.marginTop = '1rem';
+    printBtn.addEventListener('click', function() {
+        window.print();
+    });
+    
+    const header = document.querySelector('.terms-header');
+    if (header) {
+        header.appendChild(printBtn);
+    }
+    
+    // Add table of contents
+    const sections = document.querySelectorAll('.terms-section h2');
+    if (sections.length > 0) {
+        const toc = document.createElement('div');
+        toc.className = 'table-of-contents';
+        toc.innerHTML = '<h3>Table of Contents</h3><ul></ul>';
+        
+        const tocList = toc.querySelector('ul');
+        sections.forEach(section => {
+            const id = section.id || section.textContent.toLowerCase().replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+            section.id = id;
+            
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = `#${id}`;
+            a.textContent = section.textContent;
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            
+            li.appendChild(a);
+            tocList.appendChild(li);
+        });
+        
+        const summaryCard = document.querySelector('.summary-card');
+        if (summaryCard) {
+            summaryCard.parentNode.insertBefore(toc, summaryCard.nextSibling);
+        }
+        
+        // Add styles for TOC
+        const style = document.createElement('style');
+        style.textContent = `
+            .table-of-contents {
+                margin: 2rem 0;
+                padding: 1.5rem;
+                background: var(--card-bg);
+                border-radius: 12px;
+                border: 1px solid var(--border-color);
+            }
+            .table-of-contents h3 {
+                margin: 0 0 1rem 0;
+                color: var(--text-primary);
+            }
+            .table-of-contents ul {
+                margin: 0;
+                padding-left: 1.5rem;
+                list-style: decimal;
+            }
+            .table-of-contents li {
+                margin-bottom: 0.5rem;
+            }
+            .table-of-contents a {
+                color: var(--accent-color);
+                text-decoration: none;
+            }
+            .table-of-contents a:hover {
+                text-decoration: underline;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Add "Back to Top" button
+    const backToTop = document.createElement('button');
+    backToTop.innerHTML = '↑ Back to Top';
+    backToTop.className = 'btn btn--outline';
+    backToTop.style.position = 'fixed';
+    backToTop.style.bottom = '2rem';
+    backToTop.style.right = '2rem';
+    backToTop.style.zIndex = '100';
+    backToTop.style.display = 'none';
+    backToTop.style.padding = '0.75rem 1rem';
+    
+    backToTop.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    document.body.appendChild(backToTop);
+    
+    // Show/hide back to top button
+    window.addEventListener('scroll', function() {
+        if (window.scrollY > 500) {
+            backToTop.style.display = 'block';
+        } else {
+            backToTop.style.display = 'none';
+        }
+    });
+    
+    // Add visual indicator for acceptance
+    const acceptanceBanner = document.querySelector('.acceptance-banner');
+    if (acceptanceBanner) {
+        acceptanceBanner.addEventListener('click', function() {
+            this.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 200);
+            
+            const agreementBox = document.querySelector('.agreement-box');
+            if (agreementBox) {
+                agreementBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    }
+    
+    // Make checkboxes interactive (just visual, not functional)
+    const checkboxes = document.querySelectorAll('.checkbox-item input[type="checkbox"]');
+    checkboxes.forEach((checkbox, index) => {
+        setTimeout(() => {
+            checkbox.checked = true;
+        }, index * 300);
+    });
+});
+</script>
+
+{% endblock %}

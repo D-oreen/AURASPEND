@@ -1,0 +1,341 @@
+<!-- templates/login.html -->
+{% extends "layout.html" %}
+
+{% block title %}Login - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="row g-0 min-vh-100">
+        <!-- Left Column - Form -->
+        <div class="col-lg-6 d-flex align-items-center">
+            <div class="auth-form-wrapper px-4 px-lg-5 py-5 w-100">
+                <!-- Header -->
+                <div class="text-center mb-5">
+                    <a href="{{ url_for('landing') }}" class="d-inline-block mb-4">
+                        <div class="logo-wrapper">
+                            <i class="fas fa-cross text-primary fa-2x me-2"></i>
+                            <span class="h3 fw-bold text-gradient">AuraSpend</span>
+                        </div>
+                    </a>
+                    <h2 class="fw-bold mb-2">Welcome Back</h2>
+                    <p class="text-muted">Sign in to continue your stewardship journey</p>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Login Form -->
+                <form method="POST" action="{{ url_for('login') }}" class="needs-validation" novalidate>
+                    <div class="mb-4">
+                        <label for="email" class="form-label fw-semibold">
+                            <i class="fas fa-envelope me-2 text-muted"></i>Email Address
+                        </label>
+                        <input type="email" 
+                               class="form-control form-control-lg" 
+                               id="email" 
+                               name="email" 
+                               placeholder="you@example.com" 
+                               required
+                               autocomplete="email"
+                               autofocus>
+                        <div class="invalid-feedback">
+                            Please enter a valid email address.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="password" class="form-label fw-semibold">
+                                <i class="fas fa-lock me-2 text-muted"></i>Password
+                            </label>
+                            <a href="{{ url_for('forgot_password') }}" class="text-decoration-none small text-primary">
+                                Forgot password?
+                            </a>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" 
+                                   class="form-control form-control-lg" 
+                                   id="password" 
+                                   name="password" 
+                                   placeholder="Enter your password" 
+                                   required
+                                   autocomplete="current-password">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">
+                            Please enter your password.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                            <label class="form-check-label text-muted" for="remember">
+                                Remember me for 30 days
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </button>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="d-flex align-items-center my-4">
+                        <hr class="flex-grow-1">
+                        <span class="mx-3 text-muted small">or continue with</span>
+                        <hr class="flex-grow-1">
+                    </div>
+
+                    <!-- Social Login -->
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="#" class="btn btn-outline-secondary btn-lg">
+                            <i class="fab fa-google me-2"></i>Continue with Google
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Sign Up Link -->
+                <div class="text-center mt-4 pt-4 border-top">
+                    <p class="text-muted mb-0">Don't have an account?</p>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-primary mt-2">
+                        <i class="fas fa-user-plus me-2"></i>Create Free Account
+                    </a>
+                </div>
+
+                <!-- Daily Verse Footer -->
+                <div class="mt-5 pt-4 text-center">
+                    <div class="daily-verse-small">
+                        <i class="fas fa-bible text-primary me-2"></i>
+                        <small class="text-muted">"For where your treasure is, there your heart will be also." - Matthew 6:21</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Welcome Message & Image -->
+        <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center bg-gradient">
+            <div class="auth-welcome text-white px-5">
+                <div class="mb-5">
+                    <i class="fas fa-praying-hands fa-4x mb-4 opacity-75"></i>
+                    <h2 class="display-5 fw-bold mb-4">Faithful Stewardship</h2>
+                    <p class="lead mb-4">Continue your journey of wise financial management grounded in biblical principles.</p>
+                </div>
+
+                <div class="features-list">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="feature-icon-small me-3">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Track Your Progress</h5>
+                            <p class="small opacity-75 mb-0">Monitor spending habits and savings growth</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="feature-icon-small me-3">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Daily Devotionals</h5>
+                            <p class="small opacity-75 mb-0">Receive scripture-based financial wisdom</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <div class="feature-icon-small me-3">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Secure & Private</h5>
+                            <p class="small opacity-75 mb-0">Your financial data is encrypted and protected</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial -->
+                <div class="testimonial mt-5 pt-4 border-top border-white border-opacity-25">
+                    <blockquote class="fst-italic mb-3">
+                        "AuraSpend helped me align my finances with my faith. I've never felt more at peace about money."
+                    </blockquote>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-small bg-white rounded-circle me-3"></div>
+                        <div>
+                            <h6 class="mb-0">Sarah Johnson</h6>
+                            <small class="opacity-75">User for 2 years</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+}
+
+.bg-gradient {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    position: relative;
+    overflow: hidden;
+}
+
+.bg-gradient::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.auth-form-wrapper {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.text-gradient {
+    background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.form-control-lg {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s;
+}
+
+.form-control-lg:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(26, 127, 55, 0.25);
+}
+
+.input-group .btn-outline-secondary {
+    border: 2px solid #e9ecef;
+    border-left: none;
+    border-radius: 0 12px 12px 0;
+}
+
+.input-group .btn-outline-secondary:hover {
+    background-color: #f8f9fa;
+    border-color: #e9ecef;
+}
+
+.btn-primary {
+    background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+    border: none;
+    padding: 0.75rem;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    border-radius: 12px;
+    padding: 0.5rem 1.5rem;
+}
+
+.feature-icon-small {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-small {
+    width: 40px;
+    height: 40px;
+}
+
+.daily-verse-small {
+    padding: 1rem;
+    background: rgba(26, 127, 55, 0.1);
+    border-radius: 10px;
+    border-left: 3px solid var(--primary-color);
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+    .auth-container {
+        background: white;
+    }
+    
+    .auth-form-wrapper {
+        padding: 2rem 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .auth-form-wrapper {
+        padding: 1.5rem 0;
+    }
+    
+    .form-control-lg {
+        padding: 0.625rem 0.875rem;
+    }
+}
+</style>
+
+<script>
+// Toggle password visibility
+document.getElementById('togglePassword').addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+    const icon = this.querySelector('i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+});
+
+// Form validation
+(function() {
+    'use strict';
+    var forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>
+{% endblock %}

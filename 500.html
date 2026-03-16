@@ -1,0 +1,890 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="error-page">
+    <!-- Error Header -->
+    <div class="error-header">
+        <div class="error-code">
+            <span class="code-digit">5</span>
+            <span class="code-digit">0</span>
+            <span class="code-digit">0</span>
+        </div>
+        <h1>Internal Server Error</h1>
+        <p class="error-subtitle">Something went wrong on our end.</p>
+    </div>
+
+    <!-- Error Illustration -->
+    <div class="error-illustration">
+        <div class="illustration-container">
+            <span class="illustration-icon" aria-hidden="true">⚙️</span>
+            <div class="gear gear-1"></div>
+            <div class="gear gear-2"></div>
+            <div class="gear gear-3"></div>
+            <div class="broken-part"></div>
+        </div>
+        <div class="illustration-text">
+            <p>Our gears got a bit stuck. We're working on it!</p>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-message">
+        <p>We encountered an unexpected error while processing your request.</p>
+        <p>This is usually temporary. Here's what you can do:</p>
+    </div>
+
+    <!-- Recovery Steps -->
+    <div class="recovery-steps">
+        <h2>Recovery Steps</h2>
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Wait a Moment</h3>
+                    <p>Try again in a few seconds. The issue might resolve itself.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Refresh the Page</h3>
+                    <p>Sometimes a simple refresh can fix the problem.</p>
+                    <button onclick="location.reload()" class="step-action">
+                        <span class="action-icon" aria-hidden="true">↻</span>
+                        Refresh Now
+                    </button>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Clear Cache</h3>
+                    <p>Clear your browser cache and try again.</p>
+                    <button onclick="clearCache()" class="step-action">
+                        <span class="action-icon" aria-hidden="true">🧹</span>
+                        Clear App Cache
+                    </button>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Report the Issue</h3>
+                    <p>If the problem persists, let us know so we can fix it.</p>
+                    <a href="{{ url_for('contact') }}" class="step-action">
+                        <span class="action-icon" aria-hidden="true">📧</span>
+                        Report Issue
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safe Actions -->
+    <div class="safe-actions">
+        <h2>Safe Actions You Can Try</h2>
+        <div class="actions-grid">
+            <a href="{{ url_for('dashboard') }}" class="action-card">
+                <span class="action-icon" aria-hidden="true">🏠</span>
+                <span class="action-text">Go to Dashboard</span>
+                <span class="action-hint">Your data is safe</span>
+            </a>
+            
+            <a href="{{ url_for('export_csv') }}" class="action-card">
+                <span class="action-icon" aria-hidden="true">💾</span>
+                <span class="action-text">Export Your Data</span>
+                <span class="action-hint">Backup just in case</span>
+            </a>
+            
+            <button onclick="window.history.back()" class="action-card">
+                <span class="action-icon" aria-hidden="true">🔙</span>
+                <span class="action-text">Go Back</span>
+                <span class="action-hint">Return to previous page</span>
+            </button>
+            
+            <a href="{{ url_for('settings') }}" class="action-card">
+                <span class="action-icon" aria-hidden="true">⚙️</span>
+                <span class="action-text">Check Settings</span>
+                <span class="action-hint">Review app configuration</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Check -->
+    <div class="status-check">
+        <h2>System Status Check</h2>
+        <div class="status-grid">
+            <div class="status-item">
+                <div class="status-indicator status-ok"></div>
+                <div class="status-info">
+                    <h3>App Core</h3>
+                    <p>Basic functionality is working</p>
+                </div>
+            </div>
+            
+            <div class="status-item">
+                <div class="status-indicator status-warning"></div>
+                <div class="status-info">
+                    <h3>Database</h3>
+                    <p>Temporary connection issue</p>
+                </div>
+            </div>
+            
+            <div class="status-item">
+                <div class="status-indicator status-ok"></div>
+                <div class="status-info">
+                    <h3>User Data</h3>
+                    <p>Your data is safe and intact</p>
+                </div>
+            </div>
+            
+            <div class="status-item">
+                <div class="status-indicator status-error" id="current-status"></div>
+                <div class="status-info">
+                    <h3>Current Request</h3>
+                    <p>Failed to process</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Details -->
+    <details class="technical-details">
+        <summary>Technical Details (For Support)</summary>
+        <div class="details-content">
+            <p><strong>Error Code:</strong> 500 Internal Server Error</p>
+            <p><strong>Error Type:</strong> Server-side processing error</p>
+            <p><strong>Timestamp:</strong> {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            <p><strong>Request ID:</strong> <span id="error-id">{{ request.id if request else 'N/A' }}</span></p>
+            <p><strong>App Version:</strong> AuraSpend 2.0</p>
+            
+            <div class="error-actions">
+                <button onclick="copyErrorDetails()" class="btn-small">
+                    <span class="btn-icon" aria-hidden="true">📋</span>
+                    Copy Error Details
+                </button>
+                <button onclick="showErrorReport()" class="btn-small">
+                    <span class="btn-icon" aria-hidden="true">📝</span>
+                    Generate Error Report
+                </button>
+            </div>
+        </div>
+    </details>
+
+    <!-- Reassurance -->
+    <div class="reassurance">
+        <div class="reassurance-content">
+            <span class="reassurance-icon" aria-hidden="true">💙</span>
+            <div>
+                <h3>Don't Worry</h3>
+                <p>This error is on our side, not yours. Your data is secure and will be available once we fix the issue.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+/* Error Header */
+.error-header {
+    margin-bottom: 3rem;
+}
+
+.error-code {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.code-digit {
+    font-size: 8rem;
+    font-weight: 900;
+    line-height: 1;
+    animation: glitch 3s infinite;
+}
+
+.code-digit:nth-child(1) {
+    color: var(--error-color);
+    animation-delay: 0.1s;
+}
+
+.code-digit:nth-child(2) {
+    color: var(--warning-color);
+    animation-delay: 0.2s;
+}
+
+.code-digit:nth-child(3) {
+    color: var(--info-color);
+    animation-delay: 0.3s;
+}
+
+@keyframes glitch {
+    0%, 100% { transform: translate(0); }
+    2%, 64% { transform: translate(2px, 0) skew(0deg); }
+    4%, 60% { transform: translate(-2px, 0) skew(0deg); }
+    62% { transform: translate(0, 0) skew(5deg); }
+}
+
+.error-header h1 {
+    margin: 0 0 1rem 0;
+    font-size: 2.5rem;
+    color: var(--text-primary);
+}
+
+.error-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+/* Error Illustration */
+.error-illustration {
+    margin: 3rem 0;
+    position: relative;
+}
+
+.illustration-container {
+    position: relative;
+    width: 250px;
+    height: 250px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.illustration-icon {
+    font-size: 5rem;
+    position: relative;
+    z-index: 2;
+    animation: wobble 2s ease-in-out infinite;
+}
+
+@keyframes wobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+}
+
+.gear {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: var(--border-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gear::before {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: var(--card-bg);
+    border-radius: 50%;
+}
+
+.gear::after {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 20px;
+    background: var(--border-color);
+    border-radius: 10px;
+}
+
+.gear-1 {
+    top: 20px;
+    left: 20px;
+    animation: rotateClockwise 10s linear infinite;
+}
+
+.gear-2 {
+    bottom: 20px;
+    right: 20px;
+    animation: rotateCounterClockwise 8s linear infinite;
+}
+
+.gear-3 {
+    top: 50%;
+    right: 30px;
+    transform: translateY(-50%);
+    animation: rotateClockwise 12s linear infinite;
+}
+
+@keyframes rotateClockwise {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes rotateCounterClockwise {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+.broken-part {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: var(--error-color);
+    border-radius: 8px;
+    bottom: 40px;
+    left: 40px;
+    animation: shake 0.5s infinite;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.illustration-text {
+    margin-top: 2rem;
+}
+
+.illustration-text p {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* Error Message */
+.error-message {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.error-message p:first-child {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--error-color);
+}
+
+/* Recovery Steps */
+.recovery-steps {
+    margin: 3rem 0;
+}
+
+.recovery-steps h2 {
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+}
+
+.steps-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.step {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+    display: flex;
+    gap: 1rem;
+}
+
+.step-number {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    background: var(--accent-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.25rem;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-content h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.step-content p {
+    margin: 0 0 1rem 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.step-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: background 0.2s ease;
+}
+
+.step-action:hover {
+    background: var(--accent-color);
+    color: white;
+}
+
+.action-icon {
+    font-size: 1rem;
+}
+
+/* Safe Actions */
+.safe-actions {
+    margin: 3rem 0;
+}
+
+.safe-actions h2 {
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.action-card {
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    text-decoration: none;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.action-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent-color);
+}
+
+.action-icon {
+    font-size: 2rem;
+}
+
+.action-text {
+    font-weight: 500;
+    text-align: center;
+}
+
+.action-hint {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* Status Check */
+.status-check {
+    margin: 3rem 0;
+    padding: 2rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.status-check h2 {
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.status-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.status-indicator {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-ok {
+    background: var(--success-color);
+    animation: pulse 2s infinite;
+}
+
+.status-warning {
+    background: var(--warning-color);
+    animation: pulse 1s infinite;
+}
+
+.status-error {
+    background: var(--error-color);
+    animation: pulse 0.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.status-info h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.status-info p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+/* Technical Details */
+.technical-details {
+    margin: 3rem 0;
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.technical-details summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--accent-color);
+    padding: 0.5rem;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.technical-details summary::before {
+    content: '🔧';
+    font-size: 1.25rem;
+}
+
+.technical-details[open] summary::before {
+    content: '⚙️';
+}
+
+.details-content {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.details-content p {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.error-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-small {
+    padding: 0.5rem 1rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
+}
+
+.btn-small:hover {
+    background: var(--accent-color);
+    color: white;
+}
+
+.btn-icon {
+    font-size: 0.875rem;
+}
+
+/* Reassurance */
+.reassurance {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--info-bg);
+    color: var(--info-text);
+    border-radius: 12px;
+    border-left: 4px solid var(--info-color);
+}
+
+.reassurance-content {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.reassurance-icon {
+    font-size: 3rem;
+    flex-shrink: 0;
+}
+
+.reassurance h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--info-text);
+}
+
+.reassurance p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .error-code {
+        gap: 0.5rem;
+    }
+    
+    .code-digit {
+        font-size: 5rem;
+    }
+    
+    .error-header h1 {
+        font-size: 2rem;
+    }
+    
+    .steps-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .status-grid,
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .reassurance-content {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .code-digit {
+        font-size: 4rem;
+    }
+    
+    .error-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .illustration-container {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .illustration-icon {
+        font-size: 4rem;
+    }
+    
+    .gear {
+        width: 60px;
+        height: 60px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Generate error ID if not present
+    const errorIdElement = document.getElementById('error-id');
+    if (errorIdElement && errorIdElement.textContent === 'N/A') {
+        errorIdElement.textContent = 'ERR-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    }
+    
+    // Update current status indicator
+    const currentStatus = document.getElementById('current-status');
+    if (currentStatus) {
+        currentStatus.classList.remove('status-error');
+        currentStatus.classList.add('status-warning');
+        
+        // Simulate recovery attempt
+        setTimeout(() => {
+            currentStatus.classList.remove('status-warning');
+            currentStatus.classList.add('status-error');
+        }, 2000);
+    }
+    
+    // Clear cache function
+    window.clearCache = function() {
+        if (confirm('This will clear locally stored app data (not your transactions). Continue?')) {
+            try {
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Show success message
+                alert('Cache cleared successfully. Refreshing page...');
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } catch (error) {
+                alert('Unable to clear cache. Please clear browser cache manually.');
+            }
+        }
+    };
+    
+    // Copy error details
+    window.copyErrorDetails = function() {
+        const details = {
+            errorCode: '500',
+            errorType: 'Internal Server Error',
+            timestamp: new Date().toISOString(),
+            requestId: errorIdElement ? errorIdElement.textContent : 'N/A',
+            url: window.location.href,
+            userAgent: navigator.userAgent
+        };
+        
+        const text = `AuraSpend Error Report\n` +
+                    `=====================\n` +
+                    `Error Code: ${details.errorCode}\n` +
+                    `Error Type: ${details.errorType}\n` +
+                    `Timestamp: ${details.timestamp}\n` +
+                    `Request ID: ${details.requestId}\n` +
+                    `URL: ${details.url}\n` +
+                    `User Agent: ${details.userAgent}\n` +
+                    `\nPlease include this information when reporting the issue.`;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Error details copied to clipboard. Please paste in your support request.');
+        }).catch(() => {
+            // Fallback for older browsers
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('Error details copied to clipboard.');
+        });
+    };
+    
+    // Generate error report
+    window.showErrorReport = function() {
+        const report = {
+            app: 'AuraSpend',
+            version: '2.0',
+            error: '500 Internal Server Error',
+            timestamp: new Date().toISOString(),
+            requestId: errorIdElement ? errorIdElement.textContent : 'N/A',
+            path: window.location.pathname,
+            referrer: document.referrer || 'Direct',
+            browser: navigator.userAgent,
+            platform: navigator.platform,
+            cookies: navigator.cookieEnabled ? 'Enabled' : 'Disabled',
+            localStorage: typeof localStorage !== 'undefined' ? 'Available' : 'Unavailable',
+            screen: `${screen.width}x${screen.height}`,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+        };
+        
+        const reportText = JSON.stringify(report, null, 2);
+        
+        if (confirm('Generate detailed error report for support?\n\nThis report contains technical details that can help us fix the issue.')) {
+            const blob = new Blob([reportText], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `auraspend-error-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    };
+    
+    // Auto-refresh after 30 seconds if still on error page
+    setTimeout(() => {
+        if (window.location.pathname.includes('500')) {
+            if (confirm('The page has been stuck for 30 seconds. Would you like to try refreshing?')) {
+                location.reload();
+            }
+        }
+    }, 30000);
+    
+    // Add click effects to gears
+    const gears = document.querySelectorAll('.gear');
+    gears.forEach(gear => {
+        gear.addEventListener('click', function() {
+            this.style.animationPlayState = this.style.animationPlayState === 'paused' ? 'running' : 'paused';
+        });
+    });
+    
+    // Add hover effect to broken part
+    const brokenPart = document.querySelector('.broken-part');
+    if (brokenPart) {
+        brokenPart.addEventListener('mouseenter', function() {
+            this.style.animationDuration = '0.1s';
+        });
+        
+        brokenPart.addEventListener('mouseleave', function() {
+            this.style.animationDuration = '0.5s';
+        });
+    }
+    
+    // Check app status
+    async function checkAppStatus() {
+        try {
+            const response = await fetch('/dashboard', { method: 'HEAD' });
+            if (response.ok) {
+                // App seems to be working, suggest navigation
+                console.log('App appears to be working now');
+            }
+        } catch (error) {
+            // Still broken
+            console.log('App still experiencing issues');
+        }
+    }
+    
+    // Check status every 10 seconds
+    setInterval(checkAppStatus, 10000);
+});
+</script>
+
+{% endblock %}

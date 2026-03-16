@@ -1,0 +1,1031 @@
+<!-- templates/testimonies.html -->
+{% extends "layout.html" %}
+
+{% block title %}Stewardship Stories - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10 text-center">
+            <div class="mb-4">
+                <i class="fas fa-hands-helping fa-4x text-primary mb-4"></i>
+                <h1 class="fw-bold mb-3">Stewardship Stories</h1>
+                <p class="lead text-muted">
+                    "They triumphed over him by the blood of the Lamb and by the word of their testimony"<br>
+                    <small class="fst-italic">— Revelation 12:11</small>
+                </p>
+            </div>
+            
+            <!-- Stats Bar -->
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body py-3">
+                            <div class="row text-center">
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-primary">{{ testimonies|length }}</div>
+                                    <small class="text-muted">Total Stories</small>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-success">{{ total_likes }}</div>
+                                    <small class="text-muted">Total Likes</small>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-warning">{{ this_month }}</div>
+                                    <small class="text-muted">This Month</small>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-info">{{ countries }}</div>
+                                    <small class="text-muted">Countries</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Testimonies Column -->
+        <div class="col-lg-8">
+            <!-- Filters & Search -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Search Stories</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="searchTestimonies" 
+                                       placeholder="Search by keyword, title, or topic...">
+                                <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Sort By</label>
+                            <select class="form-select" id="sortTestimonies" onchange="sortTestimonies()">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="popular">Most Popular</option>
+                                <option value="likes">Most Likes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Filter By</label>
+                            <select class="form-select" id="filterTestimonies" onchange="filterTestimonies()">
+                                <option value="all">All Stories</option>
+                                <option value="savings">Savings & Debt</option>
+                                <option value="provision">God's Provision</option>
+                                <option value="giving">Generosity & Giving</option>
+                                <option value="wisdom">Financial Wisdom</option>
+                                <option value="peace">Financial Peace</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonies Grid -->
+            <div id="testimoniesContainer">
+                {% if testimonies %}
+                <div class="row g-4" id="testimoniesGrid">
+                    {% for testimony in testimonies %}
+                    <div class="col-12">
+                        <div class="testimony-card card border-0 shadow-sm" data-testimony-id="{{ testimony.id }}">
+                            <div class="card-body p-4">
+                                <!-- Testimony Header -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">
+                                            {% if testimony.user.avatar %}
+                                            <img src="{{ testimony.user.avatar }}" 
+                                                 class="rounded-circle" 
+                                                 width="48" 
+                                                 height="48"
+                                                 alt="{{ testimony.user.username }}">
+                                            {% else %}
+                                            <div class="avatar-placeholder rounded-circle bg-light-primary d-flex align-items-center justify-content-center"
+                                                 style="width: 48px; height: 48px;">
+                                                <i class="fas fa-user text-primary"></i>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-bold mb-1">
+                                                {{ testimony.user.username }}
+                                                {% if testimony.user.country %}
+                                                <small class="text-muted ms-2">
+                                                    <i class="fas fa-map-marker-alt"></i> {{ testimony.user.country }}
+                                                </small>
+                                                {% endif %}
+                                            </h6>
+                                            <small class="text-muted">
+                                                <i class="far fa-clock me-1"></i>
+                                                {{ testimony.created_at|time_ago }}
+                                                {% if testimony.amount_saved %}
+                                                • <i class="fas fa-rupee-sign me-1"></i>Saved ₹{{ testimony.amount_saved|intcomma }}
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary border-0" 
+                                                type="button" 
+                                                data-bs-toggle="dropdown">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="reportTestimony('{{ testimony.id }}')">
+                                                <i class="fas fa-flag me-2"></i>Report
+                                            </a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="shareTestimony('{{ testimony.id }}')">
+                                                <i class="fas fa-share-alt me-2"></i>Share
+                                            </a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="saveTestimony('{{ testimony.id }}')">
+                                                <i class="fas fa-bookmark me-2"></i>Save
+                                            </a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <!-- Testimony Title & Content -->
+                                <h5 class="fw-bold mb-3">{{ testimony.title }}</h5>
+                                
+                                <div class="testimony-content mb-4">
+                                    {{ testimony.content|truncate(500) }}
+                                    
+                                    {% if testimony.content|length > 500 %}
+                                    <span class="read-more d-none" id="full-{{ testimony.id }}">
+                                        {{ testimony.content[500:] }}
+                                    </span>
+                                    <a href="#" class="text-primary read-more-link" 
+                                       onclick="toggleReadMore('{{ testimony.id }}')" 
+                                       id="read-more-{{ testimony.id }}">
+                                        Read more...
+                                    </a>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Financial Impact -->
+                                {% if testimony.amount_saved or testimony.time_period or testimony.achievement %}
+                                <div class="card border bg-light mb-4">
+                                    <div class="card-body p-3">
+                                        <h6 class="fw-semibold mb-3">
+                                            <i class="fas fa-trophy text-warning me-2"></i>Financial Impact
+                                        </h6>
+                                        <div class="row g-2">
+                                            {% if testimony.time_period %}
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block">Time Period</small>
+                                                <span class="fw-semibold">
+                                                    {{ testimony.time_period|replace('_', ' ')|title }}
+                                                </span>
+                                            </div>
+                                            {% endif %}
+                                            {% if testimony.amount_saved %}
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block">Amount Saved</small>
+                                                <span class="fw-semibold text-success">
+                                                    ₹{{ testimony.amount_saved|intcomma }}
+                                                </span>
+                                            </div>
+                                            {% endif %}
+                                            {% if testimony.achievement %}
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block">Achievement</small>
+                                                <span class="fw-semibold">{{ testimony.achievement }}</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Tags -->
+                                {% if testimony.tags %}
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    {% for tag in testimony.tags.split(',') %}
+                                    <span class="badge bg-light text-dark">{{ tag.strip() }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Actions -->
+                                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                                    <div class="d-flex gap-3">
+                                        <button class="btn btn-sm btn-outline-danger border-0 like-btn {% if testimony.id in liked_testimonies %}liked{% endif %}" 
+                                                onclick="toggleTestimonyLike('{{ testimony.id }}')"
+                                                data-likes="{{ testimony.likes or 0 }}">
+                                            <i class="fas fa-heart me-1"></i>
+                                            <span class="like-count">{{ testimony.likes or 0 }}</span>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary border-0" 
+                                                onclick="toggleComments('{{ testimony.id }}')">
+                                            <i class="fas fa-comment me-1"></i>
+                                            <span class="comment-count">{{ testimony.comments_count or 0 }}</span>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success border-0" 
+                                                onclick="prayForAuthor('{{ testimony.id }}')">
+                                            <i class="fas fa-pray me-1"></i> Pray
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="shareTestimony('{{ testimony.id }}')">
+                                            <i class="fas fa-share me-1"></i> Share
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Comments Section -->
+                                <div class="comments-section mt-4 d-none" id="comments-{{ testimony.id }}">
+                                    <h6 class="fw-semibold mb-3">Comments & Encouragement</h6>
+                                    
+                                    <!-- Comment Form -->
+                                    <div class="comment-form mb-4">
+                                        <textarea class="form-control form-control-sm mb-2" 
+                                                  placeholder="Leave an encouraging comment or prayer..."
+                                                  rows="2"
+                                                  id="comment-input-{{ testimony.id }}"></textarea>
+                                        <div class="d-flex justify-content-between">
+                                            <button class="btn btn-sm btn-outline-secondary" 
+                                                    onclick="hideComments('{{ testimony.id }}')">
+                                                Cancel
+                                            </button>
+                                            <button class="btn btn-sm btn-primary" 
+                                                    onclick="postComment('{{ testimony.id }}')">
+                                                <i class="fas fa-paper-plane me-1"></i>Post Comment
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Comments List -->
+                                    <div class="comments-list">
+                                        {% for comment in testimony.comments[:3] %}
+                                        <div class="comment-item border-bottom pb-3 mb-3">
+                                            <div class="d-flex align-items-start mb-2">
+                                                <div class="avatar-small me-2">
+                                                    {% if comment.user.avatar %}
+                                                    <img src="{{ comment.user.avatar }}" 
+                                                         class="rounded-circle" 
+                                                         width="32" 
+                                                         height="32"
+                                                         alt="{{ comment.user.username }}">
+                                                    {% else %}
+                                                    <div class="avatar-placeholder-small rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                                         style="width: 32px; height: 32px;">
+                                                        <i class="fas fa-user text-muted"></i>
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <h6 class="fw-semibold mb-0 small">{{ comment.user.username }}</h6>
+                                                    <small class="text-muted">{{ comment.created_at|time_ago }}</small>
+                                                </div>
+                                            </div>
+                                            <p class="small mb-0">{{ comment.content }}</p>
+                                        </div>
+                                        {% endfor %}
+                                        
+                                        {% if testimony.comments|length > 3 %}
+                                        <a href="#" class="text-primary small" onclick="viewAllComments('{{ testimony.id }}')">
+                                            View all {{ testimony.comments|length }} comments
+                                        </a>
+                                        {% elif not testimony.comments %}
+                                        <p class="text-muted small text-center py-3">No comments yet. Be the first to encourage!</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if testimonies|length >= 10 %}
+                <nav class="mt-5" aria-label="Testimonies pagination">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Previous</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <!-- Empty State -->
+                <div class="text-center py-5">
+                    <i class="fas fa-comment-dots fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted mb-3">No testimonies yet</h5>
+                    <p class="text-muted mb-4">Be the first to share how God has worked in your finances!</p>
+                    <a href="{{ url_for('add_testimony') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Share Your Story
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Share Your Story CTA -->
+            {% if testimonies %}
+            <div class="card border-0 shadow-sm mt-4 bg-gradient-primary text-white">
+                <div class="card-body p-5 text-center">
+                    <h3 class="fw-bold mb-3">Your Story Matters</h3>
+                    <p class="mb-4 opacity-90">
+                        Your journey of faithful stewardship could be the encouragement someone needs today.
+                    </p>
+                    <a href="{{ url_for('add_testimony') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-pen me-2"></i>Share Your Testimony
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4">
+            <!-- Top Stories -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-fire text-warning me-2"></i>Most Inspiring Stories
+                    </h5>
+                    
+                    <div class="top-stories-list">
+                        {% for testimony in top_stories[:5] %}
+                        <div class="top-story-item p-3 border rounded mb-2">
+                            <div class="d-flex align-items-start mb-2">
+                                <div class="avatar-small me-2">
+                                    {% if testimony.user.avatar %}
+                                    <img src="{{ testimony.user.avatar }}" 
+                                         class="rounded-circle" 
+                                         width="32" 
+                                         height="32"
+                                         alt="{{ testimony.user.username }}">
+                                    {% else %}
+                                    <div class="avatar-placeholder-small rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                         style="width: 32px; height: 32px;">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="fw-semibold mb-0 small">{{ testimony.title|truncate(40) }}</h6>
+                                    <small class="text-muted">{{ testimony.user.username }}</small>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-success">
+                                    <i class="fas fa-rupee-sign"></i> Saved ₹{{ testimony.amount_saved|intcomma if testimony.amount_saved else '0' }}
+                                </small>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-heart text-danger me-1"></i>
+                                    <small>{{ testimony.likes or 0 }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Story -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-star text-primary me-2"></i>Featured Story
+                    </h5>
+                    
+                    {% if featured_story %}
+                    <div class="featured-story p-3 border rounded bg-light">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar me-3">
+                                {% if featured_story.user.avatar %}
+                                <img src="{{ featured_story.user.avatar }}" 
+                                     class="rounded-circle" 
+                                     width="48" 
+                                     height="48"
+                                     alt="{{ featured_story.user.username }}">
+                                {% else %}
+                                <div class="avatar-placeholder rounded-circle bg-light-primary d-flex align-items-center justify-content-center"
+                                     style="width: 48px; height: 48px;">
+                                    <i class="fas fa-user text-primary"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">{{ featured_story.user.username }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt"></i> {{ featured_story.user.country or 'Unknown' }}
+                                </small>
+                            </div>
+                        </div>
+                        <h6 class="fw-semibold mb-2">{{ featured_story.title }}</h6>
+                        <p class="small mb-3">{{ featured_story.content|truncate(150) }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="#" class="btn btn-sm btn-outline-primary" onclick="viewFeaturedStory()">
+                                Read Full Story
+                            </a>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-heart text-danger me-1"></i>
+                                <small>{{ featured_story.likes or 0 }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-star fa-2x text-muted mb-2"></i>
+                        <p class="text-muted small mb-0">No featured story yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Community Stats -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-users text-success me-2"></i>Community Impact
+                    </h5>
+                    
+                    <div class="impact-stats">
+                        <div class="impact-item d-flex justify-content-between align-items-center p-2 border-bottom">
+                            <span class="text-muted">Total Amount Saved</span>
+                            <span class="fw-bold text-success">₹{{ total_saved|intcomma }}</span>
+                        </div>
+                        <div class="impact-item d-flex justify-content-between align-items-center p-2 border-bottom">
+                            <span class="text-muted">Debt Freed</span>
+                            <span class="fw-bold text-primary">{{ debt_free }} people</span>
+                        </div>
+                        <div class="impact-item d-flex justify-content-between align-items-center p-2 border-bottom">
+                            <span class="text-muted">Emergency Funds Built</span>
+                            <span class="fw-bold text-info">{{ emergency_funds }} people</span>
+                        </div>
+                        <div class="impact-item d-flex justify-content-between align-items-center p-2">
+                            <span class="text-muted">First-time Tithers</span>
+                            <span class="fw-bold text-warning">{{ tithers }} people</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Share Encouragement -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-heart text-danger me-2"></i>Encourage Others
+                    </h5>
+                    
+                    <div class="encouragement-form">
+                        <textarea class="form-control form-control-sm mb-3" 
+                                  placeholder="Write an encouraging message for the community..."
+                                  rows="3"
+                                  id="encouragementMessage"></textarea>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">This will appear as anonymous encouragement</small>
+                            <button class="btn btn-sm btn-danger" onclick="postEncouragement()">
+                                <i class="fas fa-paper-plane me-1"></i>Post
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Encouragements -->
+                    <div class="encouragements-list mt-4 pt-3 border-top">
+                        <h6 class="fw-semibold mb-3">Recent Encouragements</h6>
+                        {% for encouragement in encouragements[:3] %}
+                        <div class="encouragement-item p-2 mb-2 bg-light rounded">
+                            <p class="small mb-1">{{ encouragement.message }}</p>
+                            <small class="text-muted">
+                                <i class="far fa-clock me-1"></i>{{ encouragement.created_at|time_ago }}
+                            </small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share This Story</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Share Via</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-primary" onclick="shareToWhatsApp()">
+                            <i class="fab fa-whatsapp me-2"></i>WhatsApp
+                        </button>
+                        <button class="btn btn-outline-info" onclick="shareToFacebook()">
+                            <i class="fab fa-facebook me-2"></i>Facebook
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="copyStoryLink()">
+                            <i class="fas fa-copy me-2"></i>Copy Link
+                        </button>
+                        <button class="btn btn-outline-success" onclick="shareToEmail()">
+                            <i class="fas fa-envelope me-2"></i>Email
+                        </button>
+                    </div>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="includeMessage">
+                    <label class="form-check-label small" for="includeMessage">
+                        Include "This story inspired me on AuraSpend"
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Report Inappropriate Content</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Reason for Reporting</label>
+                    <select class="form-select" id="reportReason">
+                        <option value="" selected>Select a reason</option>
+                        <option value="spam">Spam or misleading</option>
+                        <option value="inappropriate">Inappropriate content</option>
+                        <option value="false_info">False information</option>
+                        <option value="harassment">Harassment or bullying</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Additional Details (Optional)</label>
+                    <textarea class="form-control" id="reportDetails" rows="3" 
+                              placeholder="Please provide more details..."></textarea>
+                </div>
+                <div class="alert alert-info small">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Reports are anonymous and will be reviewed within 24 hours.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="submitReportBtn" onclick="submitReport()">
+                    Submit Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #1a7f37;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, var(--primary-color), #28a745);
+}
+
+.testimony-card {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.testimony-card:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.avatar-placeholder {
+    background-color: rgba(26, 127, 55, 0.1);
+}
+
+.avatar-placeholder-small {
+    background-color: rgba(0,0,0,0.05);
+}
+
+.bg-light-primary {
+    background-color: rgba(26, 127, 55, 0.1);
+}
+
+.like-btn.liked {
+    color: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+.like-btn.liked .fa-heart {
+    color: var(--danger-color);
+}
+
+.top-story-item {
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.top-story-item:hover {
+    background-color: rgba(255, 193, 7, 0.1);
+    transform: translateX(4px);
+}
+
+.featured-story {
+    background: linear-gradient(135deg, rgba(26, 127, 55, 0.05), rgba(26, 127, 55, 0.1));
+}
+
+.impact-item:hover {
+    background-color: rgba(0,0,0,0.02);
+}
+
+.encouragement-item {
+    background-color: rgba(220, 53, 69, 0.05);
+    border: 1px solid rgba(220, 53, 69, 0.1);
+}
+
+.comment-item {
+    border-color: rgba(0,0,0,0.05);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .testimony-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .avatar {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .avatar i {
+        font-size: 1rem;
+    }
+}
+</style>
+
+<script>
+// State
+let currentTestimonyId = null;
+
+// Search functionality
+function searchTestimonies() {
+    const searchTerm = document.getElementById('searchTestimonies').value.toLowerCase();
+    const testimonies = document.querySelectorAll('.testimony-card');
+    let visibleCount = 0;
+    
+    testimonies.forEach(testimony => {
+        const title = testimony.querySelector('h5').textContent.toLowerCase();
+        const content = testimony.querySelector('.testimony-content').textContent.toLowerCase();
+        const username = testimony.querySelector('h6').textContent.toLowerCase();
+        
+        const matches = title.includes(searchTerm) || 
+                       content.includes(searchTerm) || 
+                       username.includes(searchTerm);
+        
+        const parentCol = testimony.closest('.col-12');
+        if (matches) {
+            parentCol.style.display = '';
+            visibleCount++;
+        } else {
+            parentCol.style.display = 'none';
+        }
+    });
+    
+    // Show no results message
+    const noResults = document.createElement('div');
+    noResults.className = 'col-12 text-center py-5';
+    noResults.innerHTML = `
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No stories found for "${searchTerm}"</h5>
+        <p class="text-muted">Try different keywords</p>
+    `;
+    
+    const grid = document.getElementById('testimoniesGrid');
+    const existingNoResults = grid.querySelector('.no-results');
+    if (existingNoResults) existingNoResults.remove();
+    
+    if (visibleCount === 0 && searchTerm) {
+        noResults.classList.add('no-results');
+        grid.appendChild(noResults);
+    }
+}
+
+function clearSearch() {
+    document.getElementById('searchTestimonies').value = '';
+    searchTestimonies();
+}
+
+// Sort functionality
+function sortTestimonies() {
+    const sortBy = document.getElementById('sortTestimonies').value;
+    window.location.href = `{{ url_for('testimonies') }}?sort=${sortBy}`;
+}
+
+// Filter functionality
+function filterTestimonies() {
+    const filterBy = document.getElementById('filterTestimonies').value;
+    if (filterBy === 'all') {
+        // Show all
+        document.querySelectorAll('.col-12').forEach(col => col.style.display = '');
+    } else {
+        // In real app, this would be a backend filter
+        alert(`Filtering by ${filterBy} would be implemented with backend API`);
+    }
+}
+
+// Read more/less toggle
+function toggleReadMore(testimonyId) {
+    const fullContent = document.getElementById(`full-${testimonyId}`);
+    const link = document.getElementById(`read-more-${testimonyId}`);
+    
+    if (fullContent.classList.contains('d-none')) {
+        fullContent.classList.remove('d-none');
+        link.textContent = 'Read less...';
+    } else {
+        fullContent.classList.add('d-none');
+        link.textContent = 'Read more...';
+    }
+}
+
+// Like/unlike testimony
+function toggleTestimonyLike(testimonyId) {
+    const likeBtn = document.querySelector(`.testimony-card[data-testimony-id="${testimonyId}"] .like-btn`);
+    const likeCount = likeBtn.querySelector('.like-count');
+    const isLiked = likeBtn.classList.contains('liked');
+    
+    // Toggle UI immediately
+    if (isLiked) {
+        likeBtn.classList.remove('liked');
+        likeCount.textContent = parseInt(likeCount.textContent) - 1;
+    } else {
+        likeBtn.classList.add('liked');
+        likeCount.textContent = parseInt(likeCount.textContent) + 1;
+    }
+    
+    // Send to backend
+    fetch('/toggle_testimony_like', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ testimony_id: testimonyId })
+    }).then(response => response.json())
+      .then(data => {
+          if (!data.success) {
+              // Revert if failed
+              if (isLiked) {
+                  likeBtn.classList.add('liked');
+                  likeCount.textContent = parseInt(likeCount.textContent) + 1;
+              } else {
+                  likeBtn.classList.remove('liked');
+                  likeCount.textContent = parseInt(likeCount.textContent) - 1;
+              }
+          }
+      });
+}
+
+// Comments functionality
+function toggleComments(testimonyId) {
+    const commentsSection = document.getElementById(`comments-${testimonyId}`);
+    commentsSection.classList.toggle('d-none');
+}
+
+function hideComments(testimonyId) {
+    const commentsSection = document.getElementById(`comments-${testimonyId}`);
+    commentsSection.classList.add('d-none');
+}
+
+function postComment(testimonyId) {
+    const commentInput = document.getElementById(`comment-input-${testimonyId}`);
+    const comment = commentInput.value.trim();
+    
+    if (!comment) {
+        alert('Please write a comment before posting');
+        return;
+    }
+    
+    fetch('/post_comment', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+            testimony_id: testimonyId,
+            content: comment
+        })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Comment posted!');
+              commentInput.value = '';
+              // Update comment count
+              const commentCount = document.querySelector(`.testimony-card[data-testimony-id="${testimonyId}"] .comment-count`);
+              commentCount.textContent = parseInt(commentCount.textContent) + 1;
+          }
+      });
+}
+
+function viewAllComments(testimonyId) {
+    // In real app, this would load all comments
+    alert('Loading all comments...');
+}
+
+// Share testimony
+function shareTestimony(testimonyId) {
+    currentTestimonyId = testimonyId;
+    const modal = new bootstrap.Modal(document.getElementById('shareModal'));
+    modal.show();
+}
+
+function shareToWhatsApp() {
+    const includeMessage = document.getElementById('includeMessage').checked;
+    const message = includeMessage ? "This story inspired me on AuraSpend" : "";
+    const url = `{{ url_for('testimonies', _external=True) }}#testimony-${currentTestimonyId}`;
+    const shareText = `${message}\n\n${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+}
+
+function shareToFacebook() {
+    const url = `{{ url_for('testimonies', _external=True) }}#testimony-${currentTestimonyId}`;
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+}
+
+function copyStoryLink() {
+    const url = `{{ url_for('testimonies', _external=True) }}#testimony-${currentTestimonyId}`;
+    navigator.clipboard.writeText(url).then(() => {
+        showToast('Link copied to clipboard!');
+    });
+}
+
+function shareToEmail() {
+    const url = `{{ url_for('testimonies', _external=True) }}#testimony-${currentTestimonyId}`;
+    const subject = 'Inspiring stewardship story from AuraSpend';
+    const body = `I found this inspiring story about financial stewardship:\n\n${url}\n\nShared via AuraSpend`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+// Report testimony
+function reportTestimony(testimonyId) {
+    currentTestimonyId = testimonyId;
+    const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+    modal.show();
+}
+
+function submitReport() {
+    const reason = document.getElementById('reportReason').value;
+    const details = document.getElementById('reportDetails').value;
+    
+    if (!reason) {
+        alert('Please select a reason for reporting');
+        return;
+    }
+    
+    fetch('/report_testimony', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+            testimony_id: currentTestimonyId,
+            reason: reason,
+            details: details
+        })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Report submitted. Thank you for keeping our community safe.', 'info');
+              bootstrap.Modal.getInstance(document.getElementById('reportModal')).hide();
+          }
+      });
+}
+
+// Save testimony
+function saveTestimony(testimonyId) {
+    fetch('/save_testimony', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ testimony_id: testimonyId })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Story saved to your favorites!');
+          }
+      });
+}
+
+// Prayer functionality
+function prayForAuthor(testimonyId) {
+    fetch('/pray_for_author', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ testimony_id: testimonyId })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Prayer recorded. May God bless them!', 'info');
+          }
+      });
+}
+
+// View featured story
+function viewFeaturedStory() {
+    // In real app, this would navigate to the featured story
+    alert('Opening featured story...');
+}
+
+// Post encouragement
+function postEncouragement() {
+    const message = document.getElementById('encouragementMessage').value.trim();
+    
+    if (!message) {
+        alert('Please write an encouraging message');
+        return;
+    }
+    
+    fetch('/post_encouragement', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: message })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Encouragement posted anonymously!');
+              document.getElementById('encouragementMessage').value = '';
+          }
+      });
+}
+
+// Toast notification
+function showToast(message, type = 'success') {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-bg-${type} border-0 position-fixed`;
+    toast.style.top = '20px';
+    toast.style.right = '20px';
+    toast.style.zIndex = '1050';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove toast after it hides
+    toast.addEventListener('hidden.bs.toast', function() {
+        document.body.removeChild(toast);
+    });
+}
+
+// Initialize search on Enter key
+document.getElementById('searchTestimonies').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchTestimonies();
+    }
+});
+
+// Auto-search as user types
+let searchTimeout;
+document.getElementById('searchTestimonies').addEventListener('input', function(e) {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        searchTestimonies();
+    }, 500);
+});
+</script>
+{% endblock %}

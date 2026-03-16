@@ -1,0 +1,168 @@
+/* =========================
+   THEME VARIABLES
+   ========================= */
+
+/* Base required theme variables */
+:root {
+  --bg-color: #f7f7fb;
+  --text-color: #1a1a1a;
+  --card-bg: #ffffff;
+  --accent-color: #7c4dff;
+  --accent-soft: #e9ddff;
+  --topbar-bg: #ffffff;
+  --nav-active-bg: #7c4dff;
+  --footer-bg: #f2f2f7;
+}
+
+/* Dark equivalents */
+.dark-theme {
+  --bg-color: #12121e;
+  --text-color: #f5f5f5;
+  --card-bg: #1e1e2e;
+  --accent-color: #9f7bff;
+  --accent-soft: #3a2e5c;
+  --topbar-bg: #1a1a2e;
+  --nav-active-bg: #9f7bff;
+  --footer-bg: #161622;
+}
+/* =========================
+   ADDITIONAL THEME VARIABLES
+   ========================= */
+
+/* Light Theme */
+.light-theme {
+  --success-bg: #d4ffd9;
+  --success-text: #075c15;
+  --error-bg: #ffd6d6;
+  --error-text: #7a0a0a;
+  --info-bg: #dceaff;
+  --info-text: #0a3f7a;
+  --warning-bg: #fff3cd;
+  --warning-text: #856404;
+  --warning-color: #ffc107;
+  --accent-soft: rgba(59, 130, 246, 0.1);
+  --hover-bg: rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+  --border-color: #e5e7eb;
+  --input-bg: #ffffff;
+  --info-color: #3b82f6;
+  --warning-color: #f59e0b;
+  --success-color: #10b981;
+  --error-color: #ef4444;
+  
+  /* Category Colors */
+  --category-food-bg: #e0f2fe;
+  --category-food-text: #0369a1;
+  --category-transport-bg: #fef3c7;
+  --category-transport-text: #92400e;
+  --category-shopping-bg: #fce7f3;
+  --category-shopping-text: #9d174d;
+  --category-bills-bg: #dcfce7;
+  --category-bills-text: #166534;
+  --category-entertainment-bg: #f3e8ff;
+  --category-entertainment-text: #6b21a8;
+}
+
+/* Dark Theme Additions */
+.dark-theme {
+  --success-bg: #075c15;
+  --success-text: #d4ffd9;
+  --error-bg: #7a0a0a;
+  --error-text: #ffd6d6;
+  --info-bg: #0a3f7a;
+  --info-text: #dceaff;
+  --warning-bg: rgba(255, 193, 7, 0.15);
+  --warning-text: #ffd966;
+  --warning-color: #ffc107;
+  --accent-soft: rgba(96, 165, 250, 0.2);
+  --hover-bg: rgba(255, 255, 255, 0.1);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.3);
+  --border-color: #374151;
+  --input-bg: #1f2937;
+  --info-color: #60a5fa;
+  --warning-color: #fbbf24;
+  --success-color: #34d399;
+  --error-color: #f87171;
+  
+  /* Category Colors */
+  --category-food-bg: rgba(56, 189, 248, 0.2);
+  --category-food-text: #7dd3fc;
+  --category-transport-bg: rgba(245, 158, 11, 0.2);
+  --category-transport-text: #fcd34d;
+  --category-shopping-bg: rgba(244, 114, 182, 0.2);
+  --category-shopping-text: #f9a8d4;
+  --category-bills-bg: rgba(34, 197, 94, 0.2);
+  --category-bills-text: #86efac;
+  --category-entertainment-bg: rgba(168, 85, 247, 0.2);
+  --category-entertainment-text: #d8b4fe;
+}
+
+/* =========================
+   BASE THEME APPLICATION
+   ========================= */
+
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.card,
+.container {
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+footer,
+header {
+  background: var(--topbar-bg);
+  color: var(--text-color);
+}
+
+
+a, button, .nav-list__link, .theme-toggle-btn {
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+button.primary:hover {
+  background: var(--accent-hover); /* define in themes.css */
+  color: var(--text-hover);        /* optional */
+}
+
+a:hover {
+  color: var(--accent-color);
+}
+
+.nav-list__link:hover {
+  background: var(--accent-soft);
+}
+
+.nav-list__link--active {
+  background: var(--nav-active-bg);
+  color: var(--text-color); /* text will adapt automatically */
+}
+
+.topbar {
+  background-color: var(--topbar-bg);
+}
+
+.footer {
+  background: var(--footer-bg);
+}
+
+.theme-toggle-btn {
+  background: var(--card-bg);
+  color: var(--accent-color);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  cursor: pointer;
+  margin-left: 15px;
+  transition: background 0.3s ease, color 0.3s ease;
+}

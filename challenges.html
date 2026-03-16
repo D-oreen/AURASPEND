@@ -1,0 +1,1056 @@
+<!-- templates/challenges.html -->
+{% extends "layout.html" %}
+
+{% block title %}Stewardship Challenges - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10 text-center">
+            <div class="mb-4">
+                <i class="fas fa-trophy fa-4x text-warning mb-4"></i>
+                <h1 class="fw-bold mb-3">Stewardship Challenges</h1>
+                <p class="lead text-muted">
+                    "I press on toward the goal to win the prize for which God has called me"<br>
+                    <small class="fst-italic">— Philippians 3:14</small>
+                </p>
+            </div>
+            
+            <!-- Stats Bar -->
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body py-3">
+                            <div class="row text-center">
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-primary">{{ challenges|length }}</div>
+                                    <small class="text-muted">Active Challenges</small>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-success">{{ total_participants }}</div>
+                                    <small class="text-muted">Participants</small>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-warning">{{ total_saved }}</div>
+                                    <small class="text-muted">Total Saved</small>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="h4 fw-bold text-info">{{ completion_rate }}%</div>
+                                    <small class="text-muted">Completion Rate</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Join CTA -->
+            <div class="alert alert-success border-0 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-bolt fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h5 class="fw-bold mb-1">Ready to grow in stewardship?</h5>
+                        <p class="mb-0">Join a challenge today and transform your finances with biblical wisdom!</p>
+                    </div>
+                    <a href="#challenges" class="btn btn-light btn-lg">
+                        <i class="fas fa-play me-2"></i>Start Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Challenge Categories -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Browse by Category</h5>
+                    <div class="row g-3">
+                        <div class="col-md-3 col-6">
+                            <a href="#saving" class="category-card card border text-decoration-none text-dark h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="category-icon mb-3">
+                                        <i class="fas fa-piggy-bank fa-2x text-success"></i>
+                                    </div>
+                                    <h6 class="fw-bold mb-2">Savings</h6>
+                                    <p class="small text-muted mb-0">Build your savings muscle</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="#spending" class="category-card card border text-decoration-none text-dark h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="category-icon mb-3">
+                                        <i class="fas fa-hand-holding-usd fa-2x text-danger"></i>
+                                    </div>
+                                    <h6 class="fw-bold mb-2">Spending Control</h6>
+                                    <p class="small text-muted mb-0">Reduce unnecessary expenses</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="#giving" class="category-card card border text-decoration-none text-dark h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="category-icon mb-3">
+                                        <i class="fas fa-hand-holding-heart fa-2x text-primary"></i>
+                                    </div>
+                                    <h6 class="fw-bold mb-2">Generosity</h6>
+                                    <p class="small text-muted mb-0">Grow in cheerful giving</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="#debt" class="category-card card border text-decoration-none text-dark h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="category-icon mb-3">
+                                        <i class="fas fa-weight fa-2x text-warning"></i>
+                                    </div>
+                                    <h6 class="fw-bold mb-2">Debt Freedom</h6>
+                                    <p class="small text-muted mb-0">Break debt cycles</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Challenges Column -->
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0" id="challenges">Active Challenges</h2>
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-filter me-2"></i>Filter
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="filterChallenges('all')">All Challenges</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterChallenges('active')">Active Only</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterChallenges('upcoming')">Upcoming</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterChallenges('completed')">Completed</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterChallenges('joined')">Joined</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Challenges Grid -->
+            <div class="row g-4" id="challengesGrid">
+                {% for challenge in challenges %}
+                <div class="col-md-6" data-category="{{ challenge.category }}" data-status="{{ challenge.status }}">
+                    <div class="challenge-card card border-0 shadow-sm h-100" data-challenge-id="{{ challenge.id }}">
+                        <div class="card-body p-4">
+                            <!-- Challenge Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <span class="badge {% if challenge.category == 'savings' %}bg-success
+                                                     {% elif challenge.category == 'spending' %}bg-danger
+                                                     {% elif challenge.category == 'giving' %}bg-primary
+                                                     {% else %}bg-warning{% endif %} mb-2">
+                                        {{ challenge.category|title }}
+                                    </span>
+                                    {% if challenge.is_featured %}
+                                    <span class="badge bg-warning text-dark ms-2">
+                                        <i class="fas fa-star me-1"></i>Featured
+                                    </span>
+                                    {% endif %}
+                                    <h5 class="fw-bold mb-1">{{ challenge.title }}</h5>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar-alt me-1"></i>
+                                        {{ challenge.start_date.strftime('%b %d') }} - {{ challenge.end_date.strftime('%b %d') }}
+                                    </small>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary border-0" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" onclick="shareChallenge('{{ challenge.id }}')">
+                                            <i class="fas fa-share-alt me-2"></i>Share
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="saveChallenge('{{ challenge.id }}')">
+                                            <i class="fas fa-bookmark me-2"></i>Save
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="reportChallenge('{{ challenge.id }}')">
+                                            <i class="fas fa-flag me-2"></i>Report
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- Challenge Description -->
+                            <p class="mb-4">{{ challenge.description }}</p>
+                            
+                            <!-- Challenge Stats -->
+                            <div class="row g-2 mb-4">
+                                <div class="col-4">
+                                    <div class="text-center p-2 bg-light rounded">
+                                        <div class="fw-bold text-primary">{{ challenge.participants_count }}</div>
+                                        <small class="text-muted">Participants</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-center p-2 bg-light rounded">
+                                        <div class="fw-bold text-success">{{ challenge.success_rate }}%</div>
+                                        <small class="text-muted">Success Rate</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-center p-2 bg-light rounded">
+                                        <div class="fw-bold text-warning">{{ challenge.duration_days }}d</div>
+                                        <small class="text-muted">Duration</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small class="text-muted">Challenge Progress</small>
+                                    <small class="text-muted">{{ challenge.progress_percentage }}%</small>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar {% if challenge.category == 'savings' %}bg-success
+                                                            {% elif challenge.category == 'spending' %}bg-danger
+                                                            {% elif challenge.category == 'giving' %}bg-primary
+                                                            {% else %}bg-warning{% endif %}" 
+                                         style="width: {{ challenge.progress_percentage }}%">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Challenge Goal -->
+                            <div class="challenge-goal mb-4">
+                                <h6 class="fw-semibold mb-2">
+                                    <i class="fas fa-bullseye me-2 text-primary"></i>Goal
+                                </h6>
+                                <p class="small mb-0">{{ challenge.goal }}</p>
+                                {% if challenge.reward %}
+                                <div class="mt-2">
+                                    <small class="text-warning">
+                                        <i class="fas fa-gift me-1"></i>Reward: {{ challenge.reward }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Biblical Wisdom -->
+                            <div class="challenge-verse mb-4">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-bible text-success mt-1 me-3"></i>
+                                    <div>
+                                        <p class="small fst-italic mb-1">"{{ challenge.bible_verse.text }}"</p>
+                                        <footer class="blockquote-footer small">{{ challenge.bible_verse.reference }}</footer>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                {% if challenge.id in joined_challenges %}
+                                <button class="btn btn-success" onclick="openChallengeDashboard('{{ challenge.id }}')">
+                                    <i class="fas fa-chart-line me-2"></i>View Progress
+                                </button>
+                                {% else %}
+                                <button class="btn btn-primary" onclick="joinChallenge('{{ challenge.id }}')">
+                                    <i class="fas fa-user-plus me-2"></i>Join Challenge
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Challenge Footer -->
+                        <div class="card-footer bg-light border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-users text-muted me-2"></i>
+                                    <small class="text-muted">{{ challenge.participants_count }} joined</small>
+                                </div>
+                                <div>
+                                    <small class="text-muted">{{ challenge.days_left }} days left</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                {% if not challenges %}
+                <!-- Empty State -->
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted mb-3">No active challenges</h5>
+                    <p class="text-muted mb-4">Check back soon for new stewardship challenges!</p>
+                    <button class="btn btn-primary btn-lg" onclick="suggestChallenge()">
+                        <i class="fas fa-lightbulb me-2"></i>Suggest a Challenge
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Create Challenge CTA -->
+            <div class="card border-0 shadow-sm mt-4 bg-gradient-primary text-white">
+                <div class="card-body p-5 text-center">
+                    <h3 class="fw-bold mb-3">Create Your Own Challenge</h3>
+                    <p class="mb-4 opacity-90">
+                        Design a personalized stewardship challenge for yourself or invite friends to join you.
+                    </p>
+                    <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#createChallengeModal">
+                        <i class="fas fa-plus me-2"></i>Create Challenge
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4">
+            <!-- My Challenges -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-running text-primary me-2"></i>My Challenges
+                        </h5>
+                        <span class="badge bg-primary">{{ my_challenges|length }}</span>
+                    </div>
+                    
+                    <div class="my-challenges-list">
+                        {% for challenge in my_challenges[:3] %}
+                        <div class="my-challenge-item p-3 border rounded mb-2">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="fw-semibold mb-0">{{ challenge.title|truncate(30) }}</h6>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary border-0 p-0" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" onclick="openChallengeDashboard('{{ challenge.id }}')">
+                                            <i class="fas fa-chart-line me-2"></i>View Progress
+                                        </a></li>
+                                        <li><a class="dropdown-item text-danger" href="#" onclick="leaveChallenge('{{ challenge.id }}')">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Leave Challenge
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress -->
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small class="text-muted">Your Progress</small>
+                                    <small class="text-muted">{{ challenge.user_progress }}%</small>
+                                </div>
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar bg-success" style="width: {{ challenge.user_progress }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="far fa-calendar me-1"></i>{{ challenge.days_left }}d left
+                                </small>
+                                <a href="#" class="btn btn-sm btn-outline-primary" onclick="openChallengeDashboard('{{ challenge.id }}')">
+                                    Update
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if not my_challenges %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-user-plus fa-2x text-muted mb-2"></i>
+                            <p class="text-muted small mb-0">No challenges joined yet</p>
+                            <small class="text-muted">Join a challenge to start growing!</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if my_challenges|length > 3 %}
+                    <a href="{{ url_for('my_challenges') }}" class="btn btn-outline-secondary w-100 mt-3">
+                        View All My Challenges
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Challenge Leaderboard -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-medal text-warning me-2"></i>Top Performers
+                    </h5>
+                    
+                    <div class="leaderboard">
+                        {% for performer in top_performers[:5] %}
+                        <div class="leaderboard-item d-flex align-items-center p-2 border-bottom">
+                            <div class="position me-3">
+                                <span class="badge {% if loop.index == 1 %}bg-warning
+                                                   {% elif loop.index == 2 %}bg-secondary
+                                                   {% elif loop.index == 3 %}bg-danger
+                                                   {% else %}bg-light text-dark{% endif %}">
+                                    {{ loop.index }}
+                                </span>
+                            </div>
+                            <div class="avatar me-3">
+                                {% if performer.avatar %}
+                                <img src="{{ performer.avatar }}" 
+                                     class="rounded-circle" 
+                                     width="32" 
+                                     height="32"
+                                     alt="{{ performer.username }}">
+                                {% else %}
+                                <div class="avatar-placeholder-small rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                     style="width: 32px; height: 32px;">
+                                    <i class="fas fa-user text-muted"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="fw-semibold mb-0 small">{{ performer.username }}</h6>
+                                <small class="text-muted">{{ performer.completed_challenges }} challenges</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-success">₹{{ performer.total_saved|intcomma }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <a href="{{ url_for('leaderboard') }}" class="btn btn-outline-warning w-100 mt-3">
+                        <i class="fas fa-crown me-2"></i>Full Leaderboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Challenge -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-bolt text-success me-2"></i>Quick 7-Day Challenge
+                    </h5>
+                    
+                    <div class="quick-challenge p-3 border rounded bg-light">
+                        <h6 class="fw-semibold mb-2">No-Spend Weekend</h6>
+                        <p class="small mb-3">Skip unnecessary spending this weekend and save that money instead.</p>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="text-center p-2 bg-white rounded">
+                                    <div class="fw-bold text-primary">3 days</div>
+                                    <small class="text-muted">Duration</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-2 bg-white rounded">
+                                    <div class="fw-bold text-success">85%</div>
+                                    <small class="text-muted">Success Rate</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-success w-100" onclick="startQuickChallenge()">
+                            <i class="fas fa-play me-2"></i>Start Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Challenge Tips -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-lightbulb text-info me-2"></i>Challenge Tips
+                    </h5>
+                    
+                    <div class="tips-list">
+                        <div class="tip-item d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Start Small</h6>
+                                <p class="small text-muted mb-0">Begin with achievable goals to build momentum</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Track Progress</h6>
+                                <p class="small text-muted mb-0">Update your progress daily to stay motivated</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Find Accountability</h6>
+                                <p class="small text-muted mb-0">Invite friends to join you for mutual encouragement</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Celebrate Wins</h6>
+                                <p class="small text-muted mb-0">Reward yourself when you reach milestones</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Challenge Modal -->
+<div class="modal fade" id="createChallengeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Challenge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createChallengeForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Challenge Title</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   placeholder="e.g., 30-Day Savings Sprint"
+                                   required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Category</label>
+                            <select class="form-select" required>
+                                <option value="">Select category</option>
+                                <option value="savings">Savings</option>
+                                <option value="spending">Spending Control</option>
+                                <option value="giving">Generosity</option>
+                                <option value="debt">Debt Freedom</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control" 
+                                      rows="3"
+                                      placeholder="Describe your challenge..."></textarea>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Duration (Days)</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   min="1" 
+                                   max="365"
+                                   value="30"
+                                   required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Goal Amount (₹)</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   placeholder="e.g., 5000"
+                                   min="0">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Biblical Verse (Optional)</label>
+                            <select class="form-select" id="challengeVerse">
+                                <option value="">Select an encouraging verse</option>
+                                <option value="proverbs_3:9">Proverbs 3:9 - Honor the Lord</option>
+                                <option value="philippians_4:19">Philippians 4:19 - God's Provision</option>
+                                <option value="matthew_6:21">Matthew 6:21 - Where your treasure is</option>
+                                <option value="proverbs_21:20">Proverbs 21:20 - Precious treasure</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="makePublic">
+                                <label class="form-check-label" for="makePublic">
+                                    Make this challenge public (others can join)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="createChallenge()">
+                    <i class="fas fa-plus me-2"></i>Create Challenge
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Join Challenge Modal -->
+<div class="modal fade" id="joinChallengeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Join Challenge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="joinChallengeContent">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmJoinBtn">
+                    <i class="fas fa-user-plus me-2"></i>Join Challenge
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #1a7f37;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, var(--primary-color), #28a745);
+}
+
+.challenge-card {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.challenge-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.category-card {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-color: var(--primary-color);
+}
+
+.category-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    background-color: rgba(26, 127, 55, 0.1);
+}
+
+.category-card:nth-child(1) .category-icon { background-color: rgba(40, 167, 69, 0.1); }
+.category-card:nth-child(2) .category-icon { background-color: rgba(220, 53, 69, 0.1); }
+.category-card:nth-child(3) .category-icon { background-color: rgba(26, 127, 55, 0.1); }
+.category-card:nth-child(4) .category-icon { background-color: rgba(255, 193, 7, 0.1); }
+
+.my-challenge-item {
+    transition: all 0.2s;
+    background-color: rgba(26, 127, 55, 0.05);
+    border-color: rgba(26, 127, 55, 0.1);
+}
+
+.my-challenge-item:hover {
+    background-color: rgba(26, 127, 55, 0.1);
+}
+
+.avatar-placeholder-small {
+    width: 32px;
+    height: 32px;
+    background-color: rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.leaderboard-item {
+    transition: all 0.2s;
+}
+
+.leaderboard-item:hover {
+    background-color: rgba(255, 193, 7, 0.05);
+}
+
+.quick-challenge {
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.05), rgba(40, 167, 69, 0.1));
+}
+
+.tip-item {
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 1rem;
+}
+
+.tip-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.challenge-verse {
+    background-color: rgba(40, 167, 69, 0.05);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .category-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .category-icon {
+        width: 48px;
+        height: 48px;
+    }
+    
+    .challenge-card .card-body {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+// State
+let currentChallengeId = null;
+
+// Filter challenges
+function filterChallenges(filterType) {
+    const challengeCards = document.querySelectorAll('.challenge-card');
+    let visibleCount = 0;
+    
+    challengeCards.forEach(card => {
+        const parentCol = card.closest('.col-md-6');
+        const status = parentCol.dataset.status;
+        
+        let shouldShow = false;
+        
+        switch(filterType) {
+            case 'all':
+                shouldShow = true;
+                break;
+            case 'active':
+                shouldShow = status === 'active';
+                break;
+            case 'upcoming':
+                shouldShow = status === 'upcoming';
+                break;
+            case 'completed':
+                shouldShow = status === 'completed';
+                break;
+            case 'joined':
+                // In real app, this would check if user joined
+                shouldShow = true; // Simplified for demo
+                break;
+        }
+        
+        if (shouldShow) {
+            parentCol.style.display = '';
+            visibleCount++;
+        } else {
+            parentCol.style.display = 'none';
+        }
+    });
+    
+    // Show no results message
+    const grid = document.getElementById('challengesGrid');
+    const existingNoResults = grid.querySelector('.no-results');
+    if (existingNoResults) existingNoResults.remove();
+    
+    if (visibleCount === 0) {
+        const noResults = document.createElement('div');
+        noResults.className = 'col-12 text-center py-5 no-results';
+        noResults.innerHTML = `
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted mb-3">No challenges found</h5>
+            <p class="text-muted">Try a different filter</p>
+        `;
+        grid.appendChild(noResults);
+    }
+}
+
+// Join challenge
+function joinChallenge(challengeId) {
+    currentChallengeId = challengeId;
+    const card = document.querySelector(`.challenge-card[data-challenge-id="${challengeId}"]`);
+    const title = card.querySelector('h5').textContent;
+    const description = card.querySelector('p').textContent;
+    const goal = card.querySelector('.challenge-goal p').textContent;
+    
+    const content = `
+        <div class="text-center mb-4">
+            <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+            <h5 class="fw-bold mb-2">Join "${title}"</h5>
+            <p class="text-muted">${description}</p>
+        </div>
+        
+        <div class="alert alert-info">
+            <h6 class="fw-semibold mb-2">Challenge Details:</h6>
+            <p class="small mb-0">${goal}</p>
+        </div>
+        
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="setReminder">
+            <label class="form-check-label small" for="setReminder">
+                Set daily reminders for this challenge
+            </label>
+        </div>
+        
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="shareProgress" checked>
+            <label class="form-check-label small" for="shareProgress">
+                Share my progress with the community (anonymous)
+            </label>
+        </div>
+        
+        <div class="alert alert-success">
+            <i class="fas fa-award me-2"></i>
+            Complete this challenge to earn stewardship badges!
+        </div>
+    `;
+    
+    document.getElementById('joinChallengeContent').innerHTML = content;
+    
+    // Set up join button
+    const joinBtn = document.getElementById('confirmJoinBtn');
+    joinBtn.onclick = () => confirmJoinChallenge(challengeId);
+    
+    const modal = new bootstrap.Modal(document.getElementById('joinChallengeModal'));
+    modal.show();
+}
+
+function confirmJoinChallenge(challengeId) {
+    const setReminder = document.getElementById('setReminder').checked;
+    const shareProgress = document.getElementById('shareProgress').checked;
+    
+    fetch('/join_challenge', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+            challenge_id: challengeId,
+            set_reminder: setReminder,
+            share_progress: shareProgress
+        })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Challenge joined successfully!', 'success');
+              bootstrap.Modal.getInstance(document.getElementById('joinChallengeModal')).hide();
+              // Refresh page to update UI
+              setTimeout(() => location.reload(), 1500);
+          }
+      });
+}
+
+// Open challenge dashboard
+function openChallengeDashboard(challengeId) {
+    // In real app, this would navigate to challenge dashboard
+    window.location.href = `/challenge/${challengeId}/dashboard`;
+}
+
+// Leave challenge
+function leaveChallenge(challengeId) {
+    if (confirm('Are you sure you want to leave this challenge? Your progress will be lost.')) {
+        fetch('/leave_challenge', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ challenge_id: challengeId })
+        }).then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  showToast('You have left the challenge', 'info');
+                  setTimeout(() => location.reload(), 1000);
+              }
+          });
+    }
+}
+
+// Share challenge
+function shareChallenge(challengeId) {
+    const card = document.querySelector(`.challenge-card[data-challenge-id="${challengeId}"]`);
+    const title = card.querySelector('h5').textContent;
+    const url = `${window.location.origin}/challenge/${challengeId}`;
+    const shareText = `Join me in the "${title}" stewardship challenge on AuraSpend!\n\n${url}`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: shareText,
+            url: url
+        });
+    } else {
+        // Fallback for browsers that don't support Web Share API
+        navigator.clipboard.writeText(shareText).then(() => {
+            showToast('Challenge link copied to clipboard!');
+        });
+    }
+}
+
+// Save challenge
+function saveChallenge(challengeId) {
+    fetch('/save_challenge', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ challenge_id: challengeId })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Challenge saved to your favorites!');
+          }
+      });
+}
+
+// Report challenge
+function reportChallenge(challengeId) {
+    const reason = prompt('Please briefly describe why you are reporting this challenge:');
+    if (reason) {
+        fetch('/report_challenge', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                challenge_id: challengeId,
+                reason: reason
+            })
+        }).then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  showToast('Report submitted. Thank you!', 'info');
+              }
+          });
+    }
+}
+
+// Create challenge
+function createChallenge() {
+    const form = document.getElementById('createChallengeForm');
+    const formData = new FormData(form);
+    
+    // In real app, this would send to backend
+    showToast('Challenge created successfully!', 'success');
+    bootstrap.Modal.getInstance(document.getElementById('createChallengeModal')).hide();
+}
+
+// Suggest challenge
+function suggestChallenge() {
+    const suggestion = prompt('What challenge would you like to see? Describe it briefly:');
+    if (suggestion) {
+        fetch('/suggest_challenge', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ suggestion: suggestion })
+        }).then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  showToast('Thank you for your suggestion!', 'success');
+              }
+          });
+    }
+}
+
+// Start quick challenge
+function startQuickChallenge() {
+    fetch('/start_quick_challenge', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Quick challenge started! Check your challenges.', 'success');
+              setTimeout(() => location.reload(), 1500);
+          }
+      });
+}
+
+// Toast notification
+function showToast(message, type = 'success') {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-bg-${type} border-0 position-fixed`;
+    toast.style.top = '20px';
+    toast.style.right = '20px';
+    toast.style.zIndex = '1050';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove toast after it hides
+    toast.addEventListener('hidden.bs.toast', function() {
+        document.body.removeChild(toast);
+    });
+}
+
+// Smooth scrolling for category cards
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href').substring(1);
+        if (targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

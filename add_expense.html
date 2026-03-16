@@ -1,0 +1,635 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="card auraspend-card">
+    <!-- AuraSpend Header -->
+    <div class="auraspend-header">
+        <div class="auraspend-icon">💰</div>
+        <h2>Add Transaction</h2>
+        <p class="auraspend-subtitle">
+            Track your spending. AuraSpend will guide you with wisdom.
+        </p>
+        
+        <!-- Today's Spending Status -->
+        {% if aura_data %}
+        <div class="spending-status">
+            <div class="status-item">
+                <span>Today's Spending:</span>
+                <strong>{{ "%.2f"|format(spent_today) }} {{ current_user.base_currency }}</strong>
+            </div>
+            <div class="status-item">
+                <span>Daily Limit:</span>
+                <strong>{{ "%.2f"|format(aura_data.daily_limit) }} {{ current_user.base_currency }}</strong>
+            </div>
+            <div class="status-item status-{% if spent_today > aura_data.daily_limit %}danger{% elif spent_today > aura_data.daily_limit * 0.7 %}warning{% else %}safe{% endif %}">
+                <span>Status:</span>
+                <strong>
+                    {% if spent_today > aura_data.daily_limit %}
+                    🔴 Overspent
+                    {% elif spent_today > aura_data.daily_limit * 0.7 %}
+                    🟡 Warning
+                    {% else %}
+                    🟢 On Track
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <form method="POST" action="{{ url_for('add_expense') }}">
+        <!-- CSRF Protection -->
+        {% if csrf_token %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
+
+        <!-- Error Display -->
+        {% if error %}
+        <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <!-- Transaction Type -->
+        <div class="form-group">
+            <label for="type">Transaction Type *</label>
+            <div class="type-selector">
+                <label class="type-option">
+                    <input type="radio" name="type" value="expense" checked>
+                    <span class="type-label type-expense">
+                        <span class="type-icon">📤</span>
+                        <span>Expense</span>
+                    </span>
+                </label>
+                <label class="type-option">
+                    <input type="radio" name="type" value="income">
+                    <span class="type-label type-income">
+                        <span class="type-icon">📥</span>
+                        <span>Income</span>
+                    </span>
+                </label>
+            </div>
+            <div class="form-hint">
+                <strong>AuraSpend Tip:</strong> Income increases your budget, expenses decrease it.
+            </div>
+        </div>
+
+        <!-- Amount -->
+        <div class="form-group">
+            <label for="amount">Amount *</label>
+            <div class="amount-input">
+                <div class="input-with-symbol">
+                    <input 
+                        id="amount" 
+                        type="number" 
+                        step="0.01" 
+                        min="0.01"
+                        name="amount" 
+                        required
+                        placeholder="0.00"
+                        value="{{ request.form.amount or '' }}"
+                        autofocus
+                        data-daily-limit="{{ aura_data.daily_limit if aura_data else 0 }}"
+                        data-spent-today="{{ spent_today if spent_today else 0 }}"
+                    >
+                    <span class="currency-symbol">{{ current_user.base_currency }}</span>
+                </div>
+                <div class="amount-preview" id="amountPreview">
+                    <!-- Will be filled by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+            <label for="date">Date</label>
+            <input 
+                id="date" 
+                type="date" 
+                name="date" 
+                required
+                value="{{ request.form.date or today_date }}"
+                max="{{ today_date }}"
+            >
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select name="category_id" id="categorySelect" required>
+                <option value="">Select Category</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <div class="category-actions">
+                <a href="{{ url_for('add_category') }}" class="btn-small">
+                    <span>+ Add New Category</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="form-group">
+            <label for="payment_method">Payment Method</label>
+            <select id="payment_method" name="payment_method" required>
+                <option value="" disabled selected>Select method</option>
+                <option value="Cash" {% if request.form.payment_method == 'Cash' %}selected{% endif %}>Cash</option>
+                <option value="UPI" {% if request.form.payment_method == 'UPI' %}selected{% endif %}>UPI</option>
+                <option value="Bank" {% if request.form.payment_method == 'Bank' %}selected{% endif %}>Bank Transfer</option>
+                <option value="Card" {% if request.form.payment_method == 'Card' %}selected{% endif %}>Card</option>
+                <option value="Other" {% if request.form.payment_method == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+
+        <!-- Note -->
+        <div class="form-group">
+            <label for="note">Note (Optional)</label>
+            <textarea 
+                id="note" 
+                name="note" 
+                rows="2" 
+                placeholder="What was this for? Any reflections?"
+                maxlength="200"
+            >{{ request.form.note or '' }}</textarea>
+            <small class="char-hint">Max 200 characters</small>
+        </div>
+
+        <!-- AuraSpend Wisdom Preview -->
+        <div class="wisdom-preview" id="wisdomPreview">
+            <div class="wisdom-header">
+                <span class="wisdom-icon">📖</span>
+                <span>AuraSpend Wisdom</span>
+            </div>
+            <div class="wisdom-content" id="wisdomContent">
+                Enter an amount to see relevant Scripture guidance.
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <span class="btn-icon">💾</span>
+                <span>Add Transaction</span>
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+/* AuraSpend Card */
+.auraspend-card {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.auraspend-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.auraspend-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.auraspend-subtitle {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+/* Spending Status */
+.spending-status {
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.status-item span {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.status-item strong {
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.status-danger strong {
+    color: var(--error-color);
+}
+
+.status-warning strong {
+    color: var(--warning-color);
+}
+
+.status-safe strong {
+    color: var(--success-color);
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-hint {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    background: var(--accent-soft);
+    padding: 0.75rem;
+    border-radius: 6px;
+}
+
+/* Type Selector */
+.type-selector {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.type-option input {
+    display: none;
+}
+
+.type-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 120px;
+}
+
+.type-option input:checked + .type-label {
+    border-color: var(--primary-color);
+    background: var(--primary-soft);
+}
+
+.type-label:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.type-icon {
+    font-size: 1.5rem;
+}
+
+.type-expense .type-icon {
+    color: var(--error-color);
+}
+
+.type-income .type-icon {
+    color: var(--success-color);
+}
+
+/* Amount Input */
+.amount-input {
+    position: relative;
+}
+
+.input-with-symbol {
+    position: relative;
+}
+
+.input-with-symbol input {
+    width: 100%;
+    padding-right: 3rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    padding: 1rem;
+}
+
+.currency-symbol {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.amount-preview {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    display: none;
+}
+
+.amount-preview.overspent {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border-left: 4px solid var(--error-color);
+}
+
+.amount-preview.warning {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border-left: 4px solid var(--warning-color);
+}
+
+.amount-preview.safe {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border-left: 4px solid var(--success-color);
+}
+
+/* Category Actions */
+.category-actions {
+    margin-top: 0.5rem;
+}
+
+.btn-small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+}
+
+.btn-small:hover {
+    background: var(--border-color);
+}
+
+/* Wisdom Preview */
+.wisdom-preview {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.wisdom-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.wisdom-icon {
+    font-size: 1.25rem;
+}
+
+.wisdom-content {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* Form Elements */
+input, select, textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.error-message {
+    background: var(--error-bg);
+    color: var(--error-text);
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+}
+
+.char-hint {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-color-dark);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    background: var(--border-color);
+}
+
+.btn-icon {
+    font-size: 1.25rem;
+}
+
+@media (max-width: 640px) {
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .type-selector {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .type-label {
+        width: auto;
+    }
+    
+    .spending-status {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const amountInput = document.getElementById('amount');
+    const amountPreview = document.getElementById('amountPreview');
+    const wisdomContent = document.getElementById('wisdomContent');
+    const typeRadios = document.querySelectorAll('input[name="type"]');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    const dailyLimit = parseFloat(amountInput.dataset.dailyLimit) || 0;
+    const spentToday = parseFloat(amountInput.dataset.spentToday) || 0;
+    
+    // AuraSpend wisdom verses by context
+    const wisdomVerses = {
+        overspent: [
+            {text: "The plans of the diligent lead to profit as surely as haste leads to poverty.", reference: "Proverbs 21:5"},
+            {text: "Whoever loves pleasure will become poor; whoever loves wine and olive oil will never be rich.", reference: "Proverbs 21:17"}
+        ],
+        warning: [
+            {text: "Be sure you know the condition of your flocks, give careful attention to your herds.", reference: "Proverbs 27:23"},
+            {text: "Go to the ant, you sluggard; consider its ways and be wise!", reference: "Proverbs 6:6"}
+        ],
+        discipline: [
+            {text: "The wise store up choice food and olive oil, but fools gulp theirs down.", reference: "Proverbs 21:20"},
+            {text: "Well done, good and faithful servant! You have been faithful with a few things.", reference: "Matthew 25:21"}
+        ]
+    };
+    
+    function updateAuraSpendFeedback() {
+        const amount = parseFloat(amountInput.value) || 0;
+        const isExpense = document.querySelector('input[name="type"]:checked').value === 'expense';
+        
+        if (!isExpense || amount === 0) {
+            amountPreview.style.display = 'none';
+            wisdomContent.innerHTML = 'Enter an amount to see relevant Scripture guidance.';
+            submitBtn.innerHTML = '<span class="btn-icon">💾</span><span>Add Transaction</span>';
+            return;
+        }
+        
+        const newTotal = spentToday + amount;
+        let context = 'safe';
+        let message = '';
+        let verse = '';
+        
+        if (newTotal > dailyLimit) {
+            context = 'overspent';
+            const overspentBy = newTotal - dailyLimit;
+            message = `This expense would put you ${overspentBy.toFixed(2)} over your daily limit.`;
+            verse = wisdomVerses.overspent[Math.floor(Math.random() * wisdomVerses.overspent.length)];
+        } else if (newTotal > dailyLimit * 0.7) {
+            context = 'warning';
+            const remaining = dailyLimit - newTotal;
+            message = `This would leave ${remaining.toFixed(2)} remaining for today.`;
+            verse = wisdomVerses.warning[Math.floor(Math.random() * wisdomVerses.warning.length)];
+        } else {
+            context = 'safe';
+            const remaining = dailyLimit - newTotal;
+            message = `You'd still have ${remaining.toFixed(2)} remaining for today.`;
+            verse = wisdomVerses.discipline[Math.floor(Math.random() * wisdomVerses.discipline.length)];
+        }
+        
+        // Update amount preview
+        amountPreview.textContent = message;
+        amountPreview.className = 'amount-preview ' + context;
+        amountPreview.style.display = 'block';
+        
+        // Update wisdom content
+        wisdomContent.innerHTML = `
+            <blockquote style="margin: 0 0 0.5rem 0; font-style: italic;">"${verse.text}"</blockquote>
+            <cite style="font-weight: 600; color: var(--primary-color);">${verse.reference}</cite>
+        `;
+        
+        // Update submit button text for overspending
+        if (context === 'overspent') {
+            submitBtn.innerHTML = `
+                <span class="btn-icon">⚠️</span>
+                <span>Add Anyway (Overspending)</span>
+            `;
+            submitBtn.style.background = 'var(--error-color)';
+        } else {
+            submitBtn.innerHTML = '<span class="btn-icon">💾</span><span>Add Transaction</span>';
+            submitBtn.style.background = '';
+        }
+    }
+    
+    // Format amount to 2 decimal places
+    if (amountInput) {
+        amountInput.addEventListener('blur', function() {
+            const value = parseFloat(this.value);
+            if (!isNaN(value) && value > 0) {
+                this.value = value.toFixed(2);
+                updateAuraSpendFeedback();
+            }
+        });
+        
+        amountInput.addEventListener('input', updateAuraSpendFeedback);
+    }
+    
+    // Update on type change
+    typeRadios.forEach(radio => {
+        radio.addEventListener('change', updateAuraSpendFeedback);
+    });
+    
+    // Auto-focus amount field
+    amountInput.focus();
+    
+    // Form submission confirmation for overspending
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const amount = parseFloat(amountInput.value) || 0;
+        const isExpense = document.querySelector('input[name="type"]:checked').value === 'expense';
+        
+        if (isExpense && amount > 0) {
+            const newTotal = spentToday + amount;
+            
+            if (newTotal > dailyLimit) {
+                const overspentBy = newTotal - dailyLimit;
+                const confirmMessage = `This expense will put you ${overspentBy.toFixed(2)} over your daily limit.\n\nAuraSpend will recalculate your limits accordingly.\n\nContinue?`;
+                
+                if (!confirm(confirmMessage)) {
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        }
+    });
+    
+    // Initial update
+    updateAuraSpendFeedback();
+});
+</script>
+
+{% endblock %}

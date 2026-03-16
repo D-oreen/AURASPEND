@@ -1,0 +1,489 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="pin-unlock-container">
+  <div class="pin-unlock-card">
+    <div class="pin-unlock-header">
+      <h2 class="pin-unlock-title">🔒 Enter PIN to Unlock</h2>
+      <p class="pin-unlock-subtitle">Secure access to your expense dashboard</p>
+    </div>
+    
+    <form method="POST" action="{{ url_for('unlock') }}" class="pin-unlock-form" novalidate>
+      {{ form.hidden_tag() if form }}
+      {% if not form or not form.hidden_tag %}
+        <!-- CSRF fallback -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+      {% endif %}
+      
+      <!-- PIN Input -->
+      <div class="form-group">
+        <label for="pin" class="form-label">
+          <span class="form-label__text">Security PIN</span>
+          <span class="form-label__hint">Enter your 4-6 digit PIN</span>
+        </label>
+        
+        <div class="pin-input-wrapper">
+          <div class="pin-input-container">
+            <input type="password" 
+                   name="pin" 
+                   id="pin" 
+                   class="pin-input {% if error %}pin-input--error{% endif %}"
+                   placeholder="• • • •"
+                   pattern="\d{4,6}"
+                   minlength="4"
+                   maxlength="6"
+                   inputmode="numeric"
+                   autocomplete="current-password"
+                   required
+                   autofocus
+                   aria-describedby="pin-error pin-help">
+            <button type="button" 
+                    class="pin-visibility-toggle" 
+                    aria-label="Show PIN"
+                    data-target="pin">
+              <span class="pin-visibility-icon" aria-hidden="true">👁️</span>
+            </button>
+          </div>
+          
+          {% if error %}
+          <div id="pin-error" class="form-error" role="alert">
+            <span class="form-error__icon" aria-hidden="true">⚠️</span>
+            {{ error }}
+          </div>
+          {% endif %}
+          
+          <div id="pin-help" class="form-help">
+            Forgot your PIN? <a href="{{ url_for('reset_pin') }}" class="form-help__link">Reset it here</a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Attempt counter (optional) -->
+      {% if attempts_remaining and attempts_remaining < 5 %}
+      <div class="attempt-warning" role="alert">
+        <span class="attempt-warning__icon" aria-hidden="true">⚠️</span>
+        <span class="attempt-warning__text">
+          {{ attempts_remaining }} attempt{{ 's' if attempts_remaining != 1 }} remaining
+        </span>
+      </div>
+      {% endif %}
+      
+      <!-- Submit button -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary btn--full btn--unlock">
+          <span class="btn__icon" aria-hidden="true">🔓</span>
+          <span class="btn__text">Unlock Dashboard</span>
+        </button>
+      </div>
+      
+      <!-- Alternative methods (optional) -->
+      <div class="alternative-auth">
+        <p class="alternative-auth__text">Or use alternative method:</p>
+        <div class="alternative-auth__options">
+          <button type="button" class="btn btn--outline btn--icon" 
+                  aria-label="Use biometric authentication">
+            <span aria-hidden="true">👆</span> Biometric
+          </button>
+          <a href="{{ url_for('email_unlock') }}" class="btn btn--outline btn--icon">
+            <span aria-hidden="true">📧</span> Email Link
+          </a>
+        </div>
+      </div>
+    </form>
+    
+    <!-- PIN not set message -->
+    <div class="pin-setup-prompt">
+      <p class="pin-setup-prompt__text">
+        Haven't set up a PIN yet?
+        <a href="{{ url_for('pin_setup') }}" class="pin-setup-prompt__link">
+          Create a secure PIN
+        </a>
+      </p>
+      <div class="pin-setup-prompt__info">
+        <span class="pin-setup-prompt__icon" aria-hidden="true">ℹ️</span>
+        <span>A PIN adds an extra layer of security to protect your financial data.</span>
+      </div>
+    </div>
+    
+    <!-- Security reminder -->
+    <div class="security-reminder">
+      <h3 class="security-reminder__title">Security Best Practices</h3>
+      <ul class="security-reminder__list">
+        <li>Never share your PIN with anyone</li>
+        <li>Make sure no one is watching when you enter your PIN</li>
+        <li>Use a unique PIN not used elsewhere</li>
+        <li>Log out after each session, especially on shared devices</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Add to your themes.css -->
+<style>
+/* =========================
+   PIN UNLOCK COMPONENTS
+   ========================= */
+.pin-unlock-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  padding: 1rem;
+}
+
+.pin-unlock-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 2.5rem;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-color);
+}
+
+.pin-unlock-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.pin-unlock-title {
+  color: var(--text-primary);
+  margin: 0 0 0.5rem 0;
+  font-size: 1.75rem;
+}
+
+.pin-unlock-subtitle {
+  color: var(--text-secondary);
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* PIN Input Styling */
+.pin-input-wrapper {
+  margin-bottom: 1.5rem;
+}
+
+.pin-input-container {
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.pin-input {
+  width: 100%;
+  padding: 1rem 3.5rem 1rem 1rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.5em;
+  text-align: center;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--input-bg, var(--card-bg));
+  color: var(--text-primary);
+  font-family: 'Courier New', monospace;
+  transition: all 0.2s ease;
+}
+
+.pin-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.pin-input--error {
+  border-color: var(--error-color);
+  background-color: var(--error-bg);
+}
+
+.pin-visibility-toggle {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.25rem;
+  font-size: 1.25rem;
+  transition: color 0.2s ease;
+  border-radius: 4px;
+}
+
+.pin-visibility-toggle:hover {
+  color: var(--accent-color);
+  background: var(--hover-bg);
+}
+
+/* Form Elements */
+.form-label {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.form-label__text {
+  display: block;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.form-label__hint {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--error-text);
+  background: var(--error-bg);
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.form-error__icon {
+  font-size: 1rem;
+}
+
+.form-help {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.form-help__link {
+  color: var(--accent-color);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.form-help__link:hover {
+  text-decoration: underline;
+}
+
+/* Attempt Warning */
+.attempt-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--warning-bg, rgba(255, 193, 7, 0.1));
+  color: var(--warning-text, #856404);
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin: 1.5rem 0;
+  border-left: 4px solid var(--warning-color, #ffc107);
+}
+
+.attempt-warning__icon {
+  font-size: 1.25rem;
+}
+
+.attempt-warning__text {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* Buttons */
+.form-actions {
+  margin: 2rem 0;
+}
+
+.btn--unlock {
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.btn__icon {
+  margin-right: 0.5rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--outline {
+  background: transparent;
+  border: 2px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Alternative Authentication */
+.alternative-auth {
+  margin: 2rem 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.alternative-auth__text {
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.alternative-auth__options {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* PIN Setup Prompt */
+.pin-setup-prompt {
+  margin: 2.5rem 0;
+  padding: 1.5rem;
+  background: var(--info-bg);
+  color: var(--info-text);
+  border-radius: 10px;
+  border-left: 4px solid var(--accent-color);
+}
+
+.pin-setup-prompt__text {
+  margin: 0 0 0.75rem 0;
+  font-weight: 500;
+}
+
+.pin-setup-prompt__link {
+  color: var(--accent-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pin-setup-prompt__link:hover {
+  text-decoration: underline;
+}
+
+.pin-setup-prompt__info {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.pin-setup-prompt__icon {
+  flex-shrink: 0;
+}
+
+/* Security Reminder */
+.security-reminder {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.security-reminder__title {
+  color: var(--text-primary);
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.security-reminder__list {
+  padding-left: 1.25rem;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.security-reminder__list li {
+  margin-bottom: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .pin-unlock-card {
+    padding: 1.75rem;
+  }
+  
+  .pin-unlock-title {
+    font-size: 1.5rem;
+  }
+  
+  .pin-input {
+    font-size: 1.25rem;
+    padding: 0.875rem 3rem 0.875rem 0.875rem;
+  }
+  
+  .alternative-auth__options {
+    flex-direction: column;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // PIN visibility toggle
+  document.querySelectorAll('.pin-visibility-toggle').forEach(button => {
+    button.addEventListener('click', function() {
+      const targetId = this.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      const icon = this.querySelector('.pin-visibility-icon');
+      
+      if (input && icon) {
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        icon.textContent = isPassword ? '🙈' : '👁️';
+        this.setAttribute('aria-label', isPassword ? 'Hide PIN' : 'Show PIN');
+        
+        // Add shake animation for visual feedback
+        this.style.animation = 'none';
+        setTimeout(() => {
+          this.style.animation = 'shake 0.5s';
+        }, 10);
+      }
+    });
+  });
+  
+  // Auto-submit on 6 digits (optional)
+  const pinInput = document.getElementById('pin');
+  if (pinInput) {
+    pinInput.addEventListener('input', function() {
+      if (this.value.length === 6) {
+        // Optional: auto-submit or show visual feedback
+        this.form.querySelector('button[type="submit"]').focus();
+      }
+    });
+  }
+  
+  // Show PIN dots as user types (visual feedback)
+  if (pinInput) {
+    pinInput.addEventListener('input', function() {
+      const value = this.value;
+      const placeholder = '•'.repeat(Math.max(4, value.length));
+      this.setAttribute('placeholder', placeholder);
+    });
+  }
+  
+  // Error shake animation
+  const errorElement = document.querySelector('.form-error');
+  if (errorElement) {
+    errorElement.style.animation = 'shake 0.5s';
+  }
+  
+  // Focus management
+  if (!pinInput.value) {
+    pinInput.focus();
+  }
+});
+
+// Add shake animation to CSS
+const style = document.createElement('style');
+style.textContent = `
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+  20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

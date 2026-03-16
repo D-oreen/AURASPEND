@@ -1,0 +1,515 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h1>Edit Category</h1>
+            <p class="form-subtitle">Update category: <strong>{{ old_category }}</strong></p>
+        </div>
+
+        <form method="POST" action="{{ url_for('edit_category') }}" class="category-form">
+            {% if csrf_token %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+            <input type="hidden" name="old_category" value="{{ old_category }}">
+            
+            {% if error %}
+            <div class="alert alert-error" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            {% if success %}
+            <div class="alert alert-success" role="alert">
+                {{ success }}
+            </div>
+            {% endif %}
+
+            <!-- New Category Name -->
+            <div class="form-group">
+                <label for="new_category" class="form-label">
+                    New Category Name
+                    <span class="form-required">*</span>
+                </label>
+                <input 
+                    id="new_category" 
+                    type="text" 
+                    name="new_category" 
+                    required
+                    placeholder="Enter new category name"
+                    class="form-input"
+                    value="{{ request.form.new_category or old_category }}"
+                    autofocus
+                    maxlength="50"
+                >
+                <div class="form-help">
+                    Changing the category name will update it for ALL existing transactions.
+                </div>
+            </div>
+
+            <!-- Impact Preview -->
+            <div class="impact-preview">
+                <h3>This change will affect:</h3>
+                <div class="impact-items">
+                    <div class="impact-item">
+                        <span class="impact-icon" aria-hidden="true">📊</span>
+                        <div class="impact-content">
+                            <h4>All Transactions</h4>
+                            <p>Every transaction with "{{ old_category }}" will be updated</p>
+                        </div>
+                    </div>
+                    <div class="impact-item">
+                        <span class="impact-icon" aria-hidden="true">📈</span>
+                        <div class="impact-content">
+                            <h4>Reports & Statistics</h4>
+                            <p>All reports will show the new category name</p>
+                        </div>
+                    </div>
+                    <div class="impact-item">
+                        <span class="impact-icon" aria-hidden="true">🔍</span>
+                        <div class="impact-content">
+                            <h4>Search & Filters</h4>
+                            <p>Searching for "{{ old_category }}" won't work after the change</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-section">
+                <h3>Preview Change</h3>
+                <div class="preview-card">
+                    <div class="preview-before">
+                        <span class="preview-label">Before:</span>
+                        <span class="category-badge old">{{ old_category }}</span>
+                    </div>
+                    <div class="preview-arrow">→</div>
+                    <div class="preview-after">
+                        <span class="preview-label">After:</span>
+                        <span class="category-badge new" id="new-category-preview">{{ request.form.new_category or old_category }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn--primary">
+                    <span class="btn__icon">💾</span>
+                    Update Category
+                </button>
+                <a href="{{ url_for('manage_categories') }}" class="btn btn--outline">
+                    Cancel
+                </a>
+                <a href="{{ url_for('delete_category_page', category=old_category) }}" class="btn btn--danger">
+                    <span class="btn__icon">🗑️</span>
+                    Delete Instead
+                </a>
+            </div>
+        </form>
+        
+        <!-- Recent Transactions -->
+        {% if recent_transactions %}
+        <div class="recent-transactions">
+            <h3>Recent Transactions with this Category</h3>
+            <div class="transactions-list">
+                {% for tx in recent_transactions[:5] %}
+                <div class="transaction-item">
+                    <div class="tx-date">{{ tx.date.strftime('%b %d') if tx.date else tx.date }}</div>
+                    <div class="tx-details">
+                        <div class="tx-amount">{{ "%.2f"|format(tx.base_amount) }} {{ settings.base_currency }}</div>
+                        <div class="tx-note">{{ tx.note or 'No note' }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if transaction_count > 5 %}
+            <p class="more-transactions">... and {{ transaction_count - 5 }} more transactions</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.form-container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.form-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+.form-header {
+    margin-bottom: 2rem;
+}
+
+.form-header h1 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+}
+
+.form-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.form-group {
+    margin-bottom: 2rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.form-required {
+    color: var(--error-color);
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: border-color 0.2s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-help {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--info-bg);
+    color: var(--info-text);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    border-left: 4px solid var(--info-color);
+    }
+
+.alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.alert-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-border);
+}
+
+.alert-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+}
+
+.impact-preview {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.impact-preview h3 {
+    margin: 0 0 1rem 0;
+    color: var(--warning-text);
+    font-size: 1.1rem;
+}
+
+.impact-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.impact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.impact-icon {
+    font-size: 1.5rem;
+    margin-top: 0.25rem;
+}
+
+.impact-content h4 {
+    margin: 0 0 0.25rem 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.impact-content p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.preview-section {
+    margin-bottom: 2rem;
+}
+
+.preview-section h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.preview-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    padding: 1.5rem;
+    gap: 1rem;
+}
+
+.preview-before,
+.preview-after {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.preview-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.category-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.category-badge.old {
+    background: var(--error-soft);
+    color: var(--error-text);
+}
+
+.category-badge.new {
+    background: var(--success-soft);
+    color: var(--success-text);
+}
+
+.preview-arrow {
+    font-size: 1.5rem;
+    color: var(--accent-color);
+    padding: 0 1rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.btn--primary {
+    background: var(--accent-color);
+    color: white;
+}
+
+.btn--primary:hover {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
+}
+
+.btn--outline {
+    background: transparent;
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn--outline:hover {
+    border-color: var(--accent-color);
+    background: var(--accent-soft);
+}
+
+.btn--danger {
+    background: transparent;
+    border-color: var(--error-color);
+    color: var(--error-color);
+    margin-left: auto;
+}
+
+.btn--danger:hover {
+    background: var(--error-bg);
+}
+
+.btn__icon {
+    font-size: 1rem;
+}
+
+.recent-transactions {
+    border-top: 1px solid var(--border-color);
+    padding-top: 2rem;
+    margin-top: 2rem;
+}
+
+.recent-transactions h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    gap: 1rem;
+}
+
+.tx-date {
+    min-width: 60px;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.tx-details {
+    flex: 1;
+}
+
+.tx-amount {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.tx-note {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.more-transactions {
+    margin-top: 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .form-card {
+        padding: 1.5rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn--danger {
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+    
+    .preview-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .preview-arrow {
+        transform: rotate(90deg);
+        padding: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-container {
+        padding: 0 0.5rem;
+        margin: 1rem auto;
+    }
+    
+    .impact-item {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+    }
+    
+    .transaction-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .tx-date {
+        min-width: auto;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const newCategoryInput = document.getElementById('new_category');
+    const previewElement = document.getElementById('new-category-preview');
+    
+    if (newCategoryInput && previewElement) {
+        newCategoryInput.addEventListener('input', function() {
+            const value = this.value.trim();
+            previewElement.textContent = value || '{{ old_category }}';
+            
+            // Update the preview badge color based on input
+            if (value === '{{ old_category }}') {
+                previewElement.style.background = 'var(--error-soft)';
+                previewElement.style.color = 'var(--error-text)';
+            } else if (value) {
+                previewElement.style.background = 'var(--success-soft)';
+                previewElement.style.color = 'var(--success-text)';
+            }
+        });
+        
+        // Trigger initial update
+        newCategoryInput.dispatchEvent(new Event('input'));
+    }
+});
+</script>
+{% endblock %}

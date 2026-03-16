@@ -1,0 +1,337 @@
+<!-- templates/landing.html -->
+{% extends "layout.html" %}
+
+{% block title %}AuraSpend - Godly Financial Stewardship{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <h6 class="text-uppercase text-primary mb-3 fw-semibold">
+                    <i class="fas fa-cross me-2"></i>Biblical Stewardship
+                </h6>
+                <h1 class="display-4 fw-bold mb-4">Financial Peace Through <span class="text-gradient">Godly Wisdom</span></h1>
+                <p class="lead mb-4">Track expenses, set budgets, and grow in stewardship with daily biblical guidance. Transform your finances with faith-based principles.</p>
+                
+                <div class="d-flex flex-column flex-sm-row gap-3 mb-5">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 py-3 shadow-sm">
+                        <i class="fas fa-rocket me-2"></i>Start Free Journey
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg px-4 py-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>Returning User
+                    </a>
+                </div>
+                
+                <div class="d-flex align-items-center text-muted">
+                    <div class="d-flex me-4">
+                        <i class="fas fa-shield-alt text-success me-2"></i>
+                        <span>Secure & Private</span>
+                    </div>
+                    <div class="d-flex">
+                        <i class="fas fa-clock text-success me-2"></i>
+                        <span>Free Forever Plan</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mt-5 mt-lg-0">
+                <div class="card verse-card shadow-lg border-0">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="icon-rounded bg-light-primary">
+                                <i class="fas fa-bible text-primary"></i>
+                            </div>
+                            <span class="ms-3 text-muted">Daily Verse</span>
+                        </div>
+                        <blockquote class="blockquote mb-0">
+                            <p class="fs-5 fst-italic">"{{ verse.text }}"</p>
+                            <footer class="blockquote-footer mt-3 d-flex align-items-center">
+                                {{ verse.reference }}
+                                <span class="ms-auto">
+                                    <i class="fas fa-heart text-danger me-1"></i>
+                                    <small>Save to Devotional</small>
+                                </span>
+                            </footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Stewardship Made Simple</h2>
+            <p class="text-muted">Tools designed to align your finances with biblical principles</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Smart Budgeting</h5>
+                        <p class="card-text text-muted">Create budgets that reflect your values with AI-powered insights and biblical spending categories.</p>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Automated tracking</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Goal setting</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Progress reports</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="fas fa-bible"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Biblical Wisdom</h5>
+                        <p class="card-text text-muted">Receive daily scripture, devotionals, and financial principles rooted in God's Word.</p>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Daily verses</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Stewardship guides</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Prayer prompts</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Multi-Currency</h5>
+                        <p class="card-text text-muted">Track finances across currencies with automatic conversion and global expense reporting.</p>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Real-time rates</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Travel mode</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>International giving</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <div class="cta-card p-5 rounded-4 shadow border-0">
+                    <h2 class="fw-bold mb-4">Ready to Transform Your Financial Journey?</h2>
+                    <p class="lead mb-4">Join thousands of believers managing finances with faith and wisdom.</p>
+                    <a href="{{ url_for('register') }}" class="btn btn-success btn-lg px-5 py-3 shadow">
+                        <i class="fas fa-gift me-2"></i>Start Free Today
+                    </a>
+                    <p class="text-muted mt-3 small">No credit card required • 14-day devotional trial</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ---------------------------
+   Global Theme Fixes
+---------------------------- */
+:root {
+    --primary-color: #7c4dff; /* Changed from green to match your theme */
+    --primary-light: #e9ddff; /* Updated */
+    --gradient-start: #7c4dff;
+    --gradient-end: #9f7bff;
+
+    /* Dark Mode Variables - Updated to match themes.css */
+    --dark-bg: #12121e;
+    --dark-card: #1e1e2e;
+    --dark-text: #f5f5f5;
+}
+
+/* Ensure landing page is visible below fixed navbar */
+.page-content, body {
+    padding-top: 90px !important;
+}
+
+/* --------------------------------
+   HERO SECTION
+--------------------------------- */
+.hero-section {
+    background: var(--hero-bg);
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    transition: background 0.3s ease;
+}
+
+/* Light Mode - FIXED: Use light-theme class */
+body.light-theme .hero-section {
+    --hero-bg: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+}
+
+/* Dark Mode - FIXED: Use dark-theme class */
+body.dark-theme .hero-section {
+    --hero-bg: linear-gradient(135deg, #1b1b26 0%, #151520 100%);
+}
+
+/* -----------------------------
+   TEXT & GRADIENT TITLE
+------------------------------ */
+.text-gradient {
+    background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* -------------------------------
+    VERSE CARD - FIXED FOR DARK MODE
+-------------------------------- */
+.verse-card {
+    border-left: 5px solid var(--primary-color);
+    border-radius: 16px;
+    background: var(--card-bg) !important; /* Use theme variable */
+    color: var(--text-color) !important; /* Use theme variable */
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: var(--shadow-lg);
+}
+
+/* -------------------------------
+   FEATURE CARDS - FIXED
+-------------------------------- */
+.feature-card {
+    border-radius: 16px;
+    transition: 0.3s ease;
+    background: var(--card-bg) !important; /* Use theme variable */
+    color: var(--text-color) !important; /* Use theme variable */
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-color);
+}
+
+.feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+}
+
+.feature-icon-wrapper {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--accent-soft), #ffffff);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+body.dark-theme .feature-icon-wrapper {
+    background: rgba(124, 77, 255, 0.2);
+}
+
+/* -----------------------------
+    CTA CARD - FIXED
+------------------------------ */
+.cta-card {
+    background: var(--cta-bg);
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    color: var(--text-color) !important;
+    padding: 30px;
+}
+
+body.light-theme .cta-card {
+    --cta-bg: linear-gradient(135deg, #f8f5ff, #ffffff);
+}
+
+body.dark-theme .cta-card {
+    --cta-bg: linear-gradient(135deg, #2a2a3a, #1e1e2e);
+}
+
+/* ------------------------------
+   BUTTON FIXES (match site)
+------------------------------ */
+.btn-primary {
+    background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+    border: none;
+    color: white !important;
+}
+
+.btn-outline-primary {
+    border-color: var(--primary-color);
+    color: var(--primary-color) !important;
+    background: transparent;
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary-color);
+    color: white !important;
+}
+
+.btn-success {
+    background: linear-gradient(90deg, #28a745, #20c997);
+    border: none;
+    color: white !important;
+}
+
+/* ------------------------------
+   TEXT COLOR FIXES
+------------------------------ */
+.hero-section h1,
+.hero-section p,
+.feature-card h3,
+.feature-card p,
+.cta-card h2,
+.cta-card p {
+    color: var(--text-color) !important;
+}
+
+/* ------------------------------
+   RESPONSIVE FIXES
+------------------------------ */
+@media (max-width: 768px) {
+    .hero-section {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+
+    .display-4 {
+        font-size: 2.4rem;
+    }
+}
+
+/* Optional: Icon version for verse card */
+.verse-card.with-icon {
+    position: relative;
+    padding-left: 70px;
+}
+
+.verse-card.with-icon::before {
+    content: "📖";
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    font-size: 2rem;
+    opacity: 0.7;
+}
+
+body.dark-theme .verse-card.with-icon::before {
+    content: "✨";
+    opacity: 0.9;
+}
+</style>
+{% endblock %}

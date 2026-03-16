@@ -1,0 +1,860 @@
+<!-- templates/add_testimony.html -->
+{% extends "layout.html" %}
+
+{% block title %}Share Your Story - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10 text-center">
+            <div class="mb-4">
+                <i class="fas fa-hands-helping fa-4x text-primary mb-4"></i>
+                <h1 class="fw-bold mb-3">Share Your Stewardship Story</h1>
+                <p class="lead text-muted">
+                    "They triumphed over him by the blood of the Lamb and by the word of their testimony"<br>
+                    <small class="fst-italic">— Revelation 12:11</small>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <!-- Main Form Column -->
+        <div class="col-lg-8">
+            <!-- Inspiration Card -->
+            <div class="card border-0 shadow-sm mb-4 bg-gradient-primary text-white">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h4 class="fw-bold mb-3">Your Story Can Inspire Others</h4>
+                            <p class="mb-0 opacity-90">
+                                Share how God has transformed your finances and helped you grow in stewardship.
+                                Your testimony could be the encouragement someone needs today.
+                            </p>
+                        </div>
+                        <div class="col-lg-4 text-center d-none d-lg-block">
+                            <i class="fas fa-dove fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimony Form Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('add_testimony') }}" id="testimonyForm" class="needs-validation" novalidate>
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-semibold">
+                                <i class="fas fa-heading me-2 text-muted"></i>Title of Your Testimony
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="title" 
+                                   name="title" 
+                                   placeholder="e.g., How God Helped Me Save ₹50,000"
+                                   maxlength="100"
+                                   required>
+                            <div class="invalid-feedback">
+                                Please give your testimony a meaningful title.
+                            </div>
+                            <div class="form-text">
+                                Make it descriptive and encouraging
+                            </div>
+                        </div>
+
+                        <!-- Content Editor -->
+                        <div class="mb-4">
+                            <label for="content" class="form-label fw-semibold">
+                                <i class="fas fa-pen me-2 text-muted"></i>Your Story
+                            </label>
+                            
+                            <!-- Toolbar -->
+                            <div class="editor-toolbar d-flex flex-wrap gap-2 mb-2 p-2 bg-light rounded-top">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="formatText('bold')">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="formatText('italic')">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="formatText('quote')">
+                                    <i class="fas fa-quote-right"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="insertVerse()">
+                                    <i class="fas fa-bible"></i> Add Verse
+                                </button>
+                                <div class="ms-auto">
+                                    <span id="charCount">0/2000 characters</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Textarea -->
+                            <textarea class="form-control" 
+                                      id="content" 
+                                      name="content" 
+                                      rows="10"
+                                      placeholder="Share your story here...&#10;&#10;You could include:&#10;• What challenges you faced&#10;• How God helped you&#10;• Practical steps you took&#10;• The results you experienced&#10;• Scripture that encouraged you"
+                                      maxlength="2000"
+                                      required
+                                      oninput="updateCharCount(this)"></textarea>
+                            
+                            <div class="invalid-feedback">
+                                Please share your testimony.
+                            </div>
+                            
+                            <!-- Writing Tips -->
+                            <div class="row g-3 mt-3">
+                                <div class="col-md-6">
+                                    <div class="card border h-100">
+                                        <div class="card-body p-3">
+                                            <h6 class="fw-semibold mb-2">
+                                                <i class="fas fa-lightbulb text-warning me-2"></i>Writing Tips
+                                            </h6>
+                                            <ul class="small text-muted mb-0 ps-3">
+                                                <li class="mb-1">Be authentic and honest</li>
+                                                <li class="mb-1">Share specific amounts or percentages</li>
+                                                <li class="mb-1">Include practical advice</li>
+                                                <li>Mention how your faith grew</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card border h-100">
+                                        <div class="card-body p-3">
+                                            <h6 class="fw-semibold mb-2">
+                                                <i class="fas fa-shield-alt text-success me-2"></i>Privacy Note
+                                            </h6>
+                                            <ul class="small text-muted mb-0 ps-3">
+                                                <li class="mb-1">Avoid sharing sensitive information</li>
+                                                <li class="mb-1">Use initials instead of full names</li>
+                                                <li class="mb-1">Don't share exact account numbers</li>
+                                                <li>Be wise about personal details</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Impact -->
+                        <div class="card border mb-4">
+                            <div class="card-body">
+                                <h6 class="fw-semibold mb-3">
+                                    <i class="fas fa-chart-line text-primary me-2"></i>Financial Impact (Optional)
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Time Period</label>
+                                        <select class="form-select" name="time_period">
+                                            <option value="" selected>Select period</option>
+                                            <option value="1_month">1 Month</option>
+                                            <option value="3_months">3 Months</option>
+                                            <option value="6_months">6 Months</option>
+                                            <option value="1_year">1 Year</option>
+                                            <option value="2_years">2+ Years</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Amount Saved</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   name="amount_saved" 
+                                                   placeholder="e.g., 50000"
+                                                   min="0">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label small fw-semibold">Key Achievement</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               name="achievement" 
+                                               placeholder="e.g., Paid off debt, Started emergency fund">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Settings -->
+                        <div class="card border mb-4">
+                            <div class="card-body">
+                                <h6 class="fw-semibold mb-3">
+                                    <i class="fas fa-eye me-2 text-info"></i>Privacy Settings
+                                </h6>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           role="switch" 
+                                           id="is_public" 
+                                           name="is_public"
+                                           checked>
+                                    <label class="form-check-label fw-semibold" for="is_public">
+                                        Make this testimony public
+                                    </label>
+                                </div>
+                                <p class="small text-muted mb-0">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Public testimonies can inspire others in the AuraSpend community. 
+                                    Private testimonies are only visible to you.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Encouraging Verses -->
+                        <div class="card border-0 bg-light-success mb-4">
+                            <div class="card-body">
+                                <h6 class="fw-semibold mb-3">
+                                    <i class="fas fa-bible text-success me-2"></i>Encouraging Verses
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="verse-box p-3 bg-white rounded border">
+                                            <p class="small fst-italic mb-2">"And my God will meet all your needs according to the riches of his glory in Christ Jesus."</p>
+                                            <footer class="blockquote-footer small">Philippians 4:19</footer>
+                                            <button type="button" class="btn btn-sm btn-outline-success mt-2" onclick="insertVerseText('Philippians 4:19')">
+                                                <i class="fas fa-plus me-1"></i>Add to Story
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="verse-box p-3 bg-white rounded border">
+                                            <p class="small fst-italic mb-2">"The LORD will open the heavens, the storehouse of his bounty, to send rain on your land in season"</p>
+                                            <footer class="blockquote-footer small">Deuteronomy 28:12</footer>
+                                            <button type="button" class="btn btn-sm btn-outline-success mt-2" onclick="insertVerseText('Deuteronomy 28:12')">
+                                                <i class="fas fa-plus me-1"></i>Add to Story
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{{ url_for('testimonies') }}" class="btn btn-outline-secondary me-2 px-4">
+                                Cancel
+                            </a>
+                            <button type="button" class="btn btn-outline-primary me-2 px-4" onclick="previewTestimony()">
+                                <i class="fas fa-eye me-2"></i>Preview
+                            </button>
+                            <button type="submit" class="btn btn-success px-5">
+                                <i class="fas fa-paper-plane me-2"></i>Share Testimony
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4">
+            <!-- Recent Testimonies -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">
+                        <i class="fas fa-star text-warning me-2"></i>Recent Testimonies
+                    </h6>
+                    
+                    <div class="list-group list-group-flush">
+                        {% for testimony in recent_testimonies %}
+                        <div class="list-group-item px-0 py-3 border-0">
+                            <div class="d-flex align-items-start mb-2">
+                                <div class="avatar-small bg-light-primary rounded-circle me-3 d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-user text-primary"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ testimony.title }}</h6>
+                                    <small class="text-muted">
+                                        {{ testimony.created_at|time_ago }} • 
+                                        <i class="fas fa-heart text-danger"></i> {{ testimony.likes_count }} likes
+                                    </small>
+                                </div>
+                            </div>
+                            <p class="small mb-0 text-truncate">{{ testimony.content[:100] }}...</p>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if not recent_testimonies %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-comment-dots fa-2x text-muted mb-2"></i>
+                            <p class="text-muted small mb-0">No testimonies yet</p>
+                            <small class="text-muted">Be the first to share!</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <a href="{{ url_for('testimonies') }}" class="btn btn-outline-primary w-100 mt-3">
+                        <i class="fas fa-book-open me-2"></i>Read More Stories
+                    </a>
+                </div>
+            </div>
+
+            <!-- Community Guidelines -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">
+                        <i class="fas fa-handshake text-success me-2"></i>Community Guidelines
+                    </h6>
+                    
+                    <div class="guideline-item d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-check-circle text-success mt-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="fw-semibold mb-1">Be Encouraging</h6>
+                            <p class="small text-muted mb-0">Focus on God's faithfulness and practical wisdom</p>
+                        </div>
+                    </div>
+                    
+                    <div class="guideline-item d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-check-circle text-success mt-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="fw-semibold mb-1">Respect Privacy</h6>
+                            <p class="small text-muted mb-0">Don't share others' information without permission</p>
+                        </div>
+                    </div>
+                    
+                    <div class="guideline-item d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-check-circle text-success mt-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="fw-semibold mb-1">No Promotion</h6>
+                            <p class="small text-muted mb-0">Avoid promoting products or services</p>
+                        </div>
+                    </div>
+                    
+                    <div class="guideline-item d-flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-check-circle text-success mt-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="fw-semibold mb-1">Biblical Focus</h6>
+                            <p class="small text-muted mb-0">Ground your testimony in Scripture</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimony Prompts -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">
+                        <i class="fas fa-question-circle text-info me-2"></i>Need Ideas?
+                    </h6>
+                    
+                    <div class="prompt-card p-3 mb-3 border rounded">
+                        <h6 class="fw-semibold mb-2">Share Your Breakthrough</h6>
+                        <p class="small text-muted mb-2">How did God help you overcome a financial challenge?</p>
+                        <button class="btn btn-sm btn-outline-primary" onclick="usePrompt(1)">Use This</button>
+                    </div>
+                    
+                    <div class="prompt-card p-3 mb-3 border rounded">
+                        <h6 class="fw-semibold mb-2">A Lesson Learned</h6>
+                        <p class="small text-muted mb-2">What biblical principle transformed your spending habits?</p>
+                        <button class="btn btn-sm btn-outline-primary" onclick="usePrompt(2)">Use This</button>
+                    </div>
+                    
+                    <div class="prompt-card p-3 border rounded">
+                        <h6 class="fw-semibold mb-2">A Miracle of Provision</h6>
+                        <p class="small text-muted mb-2">When did God provide unexpectedly in your financial journey?</p>
+                        <button class="btn btn-sm btn-outline-primary" onclick="usePrompt(3)">Use This</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Preview Your Testimony</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="testimony-preview p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar-large bg-light-primary rounded-circle me-3 d-flex align-items-center justify-content-center">
+                            <i class="fas fa-user text-primary fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-1" id="previewTitle">Testimony Title</h4>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-light text-dark me-2">
+                                    <i class="fas fa-user me-1"></i>{{ current_user.username }}
+                                </span>
+                                <small class="text-muted" id="previewDate">Just now</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="testimony-content mb-4" id="previewContent">
+                        <!-- Content will be inserted here -->
+                    </div>
+                    
+                    <div class="card border bg-light mb-4" id="previewImpact">
+                        <!-- Impact stats will be inserted here -->
+                    </div>
+                    
+                    <div class="border-top pt-3">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <button class="btn btn-sm btn-outline-danger me-2">
+                                    <i class="fas fa-heart me-1"></i> Like
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-share me-1"></i> Share
+                                </button>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">This is how your testimony will appear to others</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Editing</button>
+                <button type="button" class="btn btn-primary" onclick="submitForm()">
+                    <i class="fas fa-paper-plane me-2"></i>Share Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Verse Selection Modal -->
+<div class="modal fade" id="verseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Bible Verse</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Search Verse</label>
+                    <input type="text" class="form-control" id="verseSearch" placeholder="e.g., Proverbs, Matthew, Philippians">
+                </div>
+                
+                <div class="verse-list" style="max-height: 300px; overflow-y: auto;">
+                    {% for verse in popular_verses %}
+                    <div class="verse-item p-3 border rounded mb-2">
+                        <p class="small fst-italic mb-2">{{ verse.text }}</p>
+                        <footer class="blockquote-footer small">{{ verse.reference }}</footer>
+                        <button class="btn btn-sm btn-outline-primary mt-2" onclick="insertSpecificVerse('{{ verse.text }}', '{{ verse.reference }}')">
+                            Add to Story
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #1a7f37;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, var(--primary-color), #28a745);
+}
+
+.bg-light-success {
+    background-color: rgba(40, 167, 69, 0.1);
+}
+
+.bg-light-primary {
+    background-color: rgba(26, 127, 55, 0.1);
+}
+
+.editor-toolbar {
+    border: 1px solid #dee2e6;
+    border-bottom: none;
+}
+
+.editor-toolbar button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#content {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border: 1px solid #dee2e6;
+    border-top: none;
+}
+
+#charCount {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.avatar-small {
+    width: 40px;
+    height: 40px;
+}
+
+.avatar-large {
+    width: 64px;
+    height: 64px;
+}
+
+.guideline-item {
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 1rem;
+}
+
+.guideline-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.prompt-card {
+    transition: all 0.2s;
+}
+
+.prompt-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.verse-box {
+    background: linear-gradient(135deg, rgba(26, 127, 55, 0.05), rgba(26, 127, 55, 0.1));
+}
+
+.testimony-preview {
+    background-color: #f8f9fa;
+    border-radius: 12px;
+}
+
+.verse-item {
+    background-color: rgba(26, 127, 55, 0.05);
+    border-left: 3px solid var(--primary-color);
+}
+
+.form-switch .form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Character count colors */
+.char-warning {
+    color: var(--warning-color);
+}
+
+.char-danger {
+    color: var(--danger-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .editor-toolbar {
+        flex-wrap: wrap;
+    }
+    
+    .editor-toolbar button {
+        margin-bottom: 0.25rem;
+    }
+    
+    #charCount {
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+}
+</style>
+
+<script>
+// Text editor functions
+function formatText(command) {
+    const textarea = document.getElementById('content');
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = textarea.value.substring(start, end);
+    
+    let formattedText = '';
+    let cursorOffset = 0;
+    
+    switch(command) {
+        case 'bold':
+            formattedText = `**${selectedText}**`;
+            cursorOffset = 2;
+            break;
+        case 'italic':
+            formattedText = `*${selectedText}*`;
+            cursorOffset = 1;
+            break;
+        case 'quote':
+            formattedText = `> "${selectedText}"`;
+            cursorOffset = 3;
+            break;
+    }
+    
+    if (formattedText) {
+        textarea.value = textarea.value.substring(0, start) + 
+                        formattedText + 
+                        textarea.value.substring(end);
+        
+        // Restore cursor position
+        textarea.selectionStart = start + cursorOffset;
+        textarea.selectionEnd = start + selectedText.length + cursorOffset;
+        textarea.focus();
+        updateCharCount(textarea);
+    }
+}
+
+function insertVerse() {
+    const modal = new bootstrap.Modal(document.getElementById('verseModal'));
+    modal.show();
+}
+
+function insertSpecificVerse(text, reference) {
+    const textarea = document.getElementById('content');
+    const verseText = `"${text}" — ${reference}\n\n`;
+    
+    const start = textarea.selectionStart;
+    textarea.value = textarea.value.substring(0, start) + 
+                    verseText + 
+                    textarea.value.substring(start);
+    
+    textarea.selectionStart = start + verseText.length;
+    textarea.selectionEnd = start + verseText.length;
+    textarea.focus();
+    updateCharCount(textarea);
+    
+    bootstrap.Modal.getInstance(document.getElementById('verseModal')).hide();
+}
+
+function insertVerseText(reference) {
+    const verses = {
+        'Philippians 4:19': '"And my God will meet all your needs according to the riches of his glory in Christ Jesus." — Philippians 4:19',
+        'Deuteronomy 28:12': '"The LORD will open the heavens, the storehouse of his bounty, to send rain on your land in season" — Deuteronomy 28:12'
+    };
+    
+    if (verses[reference]) {
+        const textarea = document.getElementById('content');
+        const verseText = verses[reference] + '\n\n';
+        
+        const start = textarea.selectionStart;
+        textarea.value = textarea.value.substring(0, start) + 
+                        verseText + 
+                        textarea.value.substring(start);
+        
+        textarea.selectionStart = start + verseText.length;
+        textarea.selectionEnd = start + verseText.length;
+        textarea.focus();
+        updateCharCount(textarea);
+    }
+}
+
+function updateCharCount(textarea) {
+    const charCount = textarea.value.length;
+    const maxLength = parseInt(textarea.maxLength) || 2000;
+    const countElement = document.getElementById('charCount');
+    
+    countElement.textContent = `${charCount}/${maxLength} characters`;
+    
+    // Update color based on length
+    countElement.classList.remove('char-warning', 'char-danger');
+    if (charCount > maxLength * 0.9) {
+        countElement.classList.add('char-danger');
+    } else if (charCount > maxLength * 0.75) {
+        countElement.classList.add('char-warning');
+    }
+}
+
+// Form submission and validation
+function validateForm() {
+    const form = document.getElementById('testimonyForm');
+    const title = document.getElementById('title').value.trim();
+    const content = document.getElementById('content').value.trim();
+    
+    let isValid = true;
+    
+    if (!title) {
+        document.getElementById('title').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('title').classList.remove('is-invalid');
+    }
+    
+    if (!content) {
+        document.getElementById('content').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('content').classList.remove('is-invalid');
+    }
+    
+    return isValid;
+}
+
+function previewTestimony() {
+    if (!validateForm()) {
+        alert('Please fill in all required fields before previewing.');
+        return;
+    }
+    
+    const title = document.getElementById('title').value;
+    const content = document.getElementById('content').value;
+    const timePeriod = document.querySelector('select[name="time_period"]').value;
+    const amountSaved = document.querySelector('input[name="amount_saved"]').value;
+    const achievement = document.querySelector('input[name="achievement"]').value;
+    
+    // Update preview modal
+    document.getElementById('previewTitle').textContent = title;
+    document.getElementById('previewContent').innerHTML = content.replace(/\n/g, '<br>');
+    
+    // Update impact preview
+    const impactElement = document.getElementById('previewImpact');
+    if (timePeriod || amountSaved || achievement) {
+        let impactHTML = '<div class="card-body"><h6 class="fw-semibold mb-3"><i class="fas fa-trophy text-warning me-2"></i>Financial Impact</h6>';
+        
+        if (timePeriod) {
+            const periodText = {
+                '1_month': '1 Month',
+                '3_months': '3 Months',
+                '6_months': '6 Months',
+                '1_year': '1 Year',
+                '2_years': '2+ Years'
+            }[timePeriod];
+            impactHTML += `<p class="small mb-1"><strong>Period:</strong> ${periodText}</p>`;
+        }
+        
+        if (amountSaved) {
+            const formattedAmount = parseInt(amountSaved).toLocaleString('en-IN');
+            impactHTML += `<p class="small mb-1"><strong>Amount Saved:</strong> ₹${formattedAmount}</p>`;
+        }
+        
+        if (achievement) {
+            impactHTML += `<p class="small mb-0"><strong>Achievement:</strong> ${achievement}</p>`;
+        }
+        
+        impactHTML += '</div>';
+        impactElement.innerHTML = impactHTML;
+        impactElement.classList.remove('d-none');
+    } else {
+        impactElement.classList.add('d-none');
+    }
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+    modal.show();
+}
+
+function submitForm() {
+    document.getElementById('testimonyForm').submit();
+}
+
+// Prompt helpers
+function usePrompt(promptNumber) {
+    const prompts = {
+        1: "For months, I struggled with credit card debt that felt impossible to overcome. Through prayer and applying biblical principles of stewardship, God showed me practical ways to reduce my spending. I started giving faithfully, even in my lack, and within 6 months, I was debt-free!",
+        2: "I learned that true contentment doesn't come from more possessions, but from gratitude for what God has already provided. By focusing on needs vs. wants, I cut my monthly expenses by 30%.",
+        3: "When unexpected medical bills arrived, I didn't know how we would pay. Through God's faithfulness and the wisdom found in Proverbs about saving, we had just enough in our emergency fund to cover everything."
+    };
+    
+    if (prompts[promptNumber]) {
+        const textarea = document.getElementById('content');
+        textarea.value = prompts[promptNumber] + '\n\n' + textarea.value;
+        textarea.focus();
+        updateCharCount(textarea);
+    }
+}
+
+// Auto-save draft (optional feature)
+let autoSaveTimer;
+document.getElementById('content').addEventListener('input', function() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(function() {
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+        
+        if (title || content) {
+            localStorage.setItem('testimony_draft', JSON.stringify({
+                title: title,
+                content: content,
+                saved_at: new Date().toISOString()
+            }));
+            console.log('Draft auto-saved');
+        }
+    }, 2000);
+});
+
+// Load draft if exists
+document.addEventListener('DOMContentLoaded', function() {
+    const draft = localStorage.getItem('testimony_draft');
+    if (draft) {
+        try {
+            const data = JSON.parse(draft);
+            if (data.title) document.getElementById('title').value = data.title;
+            if (data.content) document.getElementById('content').value = data.content;
+            updateCharCount(document.getElementById('content'));
+            
+            // Ask user if they want to restore
+            if (confirm('We found a saved draft. Would you like to restore it?')) {
+                console.log('Draft restored');
+            } else {
+                // Clear draft if they don't want it
+                localStorage.removeItem('testimony_draft');
+                document.getElementById('title').value = '';
+                document.getElementById('content').value = '';
+                updateCharCount(document.getElementById('content'));
+            }
+        } catch (e) {
+            console.error('Error loading draft:', e);
+            localStorage.removeItem('testimony_draft');
+        }
+    }
+    
+    // Initialize character count
+    updateCharCount(document.getElementById('content'));
+});
+
+// Clear draft on successful submission
+document.getElementById('testimonyForm').addEventListener('submit', function() {
+    localStorage.removeItem('testimony_draft');
+});
+
+// Search verses
+document.getElementById('verseSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const verseItems = document.querySelectorAll('.verse-item');
+    
+    verseItems.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(searchTerm) ? 'block' : 'none';
+    });
+});
+</script>
+{% endblock %}

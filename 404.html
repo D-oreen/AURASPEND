@@ -1,0 +1,544 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="error-page">
+    <!-- Error Header -->
+    <div class="error-header">
+        <div class="error-code">
+            <span class="code-digit">4</span>
+            <span class="code-digit">0</span>
+            <span class="code-digit">4</span>
+        </div>
+        <h1>Page Not Found</h1>
+        <p class="error-subtitle">Oops! The page you're looking for doesn't exist.</p>
+    </div>
+
+    <!-- Error Illustration -->
+    <div class="error-illustration">
+        <div class="illustration-container">
+            <span class="illustration-icon" aria-hidden="true">🔍</span>
+            <div class="search-line"></div>
+            <div class="search-line"></div>
+            <div class="search-line"></div>
+        </div>
+        <div class="illustration-text">
+            <p>We searched everywhere but couldn't find this page.</p>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-message">
+        <p>The page you tried to access may have been moved, deleted, or never existed.</p>
+        <p>Here's what you can try:</p>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="suggestions-grid">
+        <div class="suggestion-card">
+            <span class="suggestion-icon" aria-hidden="true">🏠</span>
+            <h3>Go Home</h3>
+            <p>Return to the dashboard and continue from there.</p>
+            <a href="{{ url_for('dashboard') }}" class="suggestion-btn">
+                Go to Dashboard
+            </a>
+        </div>
+        
+        <div class="suggestion-card">
+            <span class="suggestion-icon" aria-hidden="true">🔙</span>
+            <h3>Go Back</h3>
+            <p>Return to the previous page you were viewing.</p>
+            <button onclick="window.history.back()" class="suggestion-btn">
+                Go Back
+            </button>
+        </div>
+        
+        <div class="suggestion-card">
+            <span class="suggestion-icon" aria-hidden="true">📋</span>
+            <h3>Browse Pages</h3>
+            <p>Check out our main pages from the navigation menu.</p>
+            <div class="page-links">
+                <a href="{{ url_for('history') }}">History</a>
+                <a href="{{ url_for('add_expense') }}">Add Expense</a>
+                <a href="{{ url_for('auraspend_setup') }}">Set Budget</a>
+            </div>
+        </div>
+        
+        <div class="suggestion-card">
+            <span class="suggestion-icon" aria-hidden="true">📧</span>
+            <h3>Report Issue</h3>
+            <p>If this seems like an error, let us know about it.</p>
+            <a href="{{ url_for('contact') }}" class="suggestion-btn">
+                Contact Support
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="error-search">
+        <p>Or search for what you need:</p>
+        <div class="search-container">
+            <input type="text" placeholder="Search for pages or features..." id="error-search" class="search-input">
+            <button class="search-btn" onclick="searchPages()">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                Search
+            </button>
+        </div>
+    </div>
+
+    <!-- Technical Info (Optional) -->
+    <details class="technical-details">
+        <summary>Technical Details</summary>
+        <div class="details-content">
+            <p><strong>Error Code:</strong> 404 Not Found</p>
+            <p><strong>Requested URL:</strong> <span id="requested-url">{{ request.path if request else '' }}</span></p>
+            <p><strong>Timestamp:</strong> {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            <p><strong>App Version:</strong> AuraSpend 2.0</p>
+        </div>
+    </details>
+</div>
+
+<style>
+.error-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+/* Error Header */
+.error-header {
+    margin-bottom: 3rem;
+}
+
+.error-code {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.code-digit {
+    font-size: 8rem;
+    font-weight: 900;
+    color: var(--accent-color);
+    line-height: 1;
+    text-shadow: 3px 3px 0 var(--accent-soft);
+    animation: float 3s ease-in-out infinite;
+}
+
+.code-digit:nth-child(2) {
+    animation-delay: 0.2s;
+    color: var(--warning-color);
+}
+
+.code-digit:nth-child(3) {
+    animation-delay: 0.4s;
+    color: var(--info-color);
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+.error-header h1 {
+    margin: 0 0 1rem 0;
+    font-size: 2.5rem;
+    color: var(--text-primary);
+}
+
+.error-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+/* Error Illustration */
+.error-illustration {
+    margin: 3rem 0;
+    position: relative;
+}
+
+.illustration-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.illustration-icon {
+    font-size: 5rem;
+    animation: searchRotate 5s linear infinite;
+    position: relative;
+    z-index: 2;
+}
+
+@keyframes searchRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.search-line {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border: 2px dashed var(--border-color);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.search-line:nth-child(2) {
+    width: 140px;
+    height: 140px;
+    animation-delay: 0.5s;
+}
+
+.search-line:nth-child(3) {
+    width: 100px;
+    height: 100px;
+    animation-delay: 1s;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+
+.illustration-text {
+    margin-top: 2rem;
+}
+
+.illustration-text p {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* Error Message */
+.error-message {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.error-message p:first-child {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+/* Suggestions Grid */
+.suggestions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin: 3rem 0;
+}
+
+.suggestion-card {
+    padding: 2rem 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.suggestion-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.suggestion-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.suggestion-card h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+}
+
+.suggestion-card p {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.suggestion-btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: var(--accent-color);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: background 0.2s ease;
+}
+
+.suggestion-btn:hover {
+    background: var(--accent-color-dark);
+}
+
+.page-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.page-links a {
+    padding: 0.5rem 1rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    transition: background 0.2s ease;
+}
+
+.page-links a:hover {
+    background: var(--accent-color);
+    color: white;
+}
+
+/* Error Search */
+.error-search {
+    max-width: 600px;
+    margin: 3rem auto;
+    padding: 2rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+}
+
+.error-search p {
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.search-container {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.search-btn {
+    padding: 0.75rem 1.5rem;
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.search-btn:hover {
+    background: var(--accent-color-dark);
+}
+
+/* Technical Details */
+.technical-details {
+    max-width: 600px;
+    margin: 3rem auto 0 auto;
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.technical-details summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--accent-color);
+    padding: 0.5rem;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.technical-details summary::before {
+    content: '📋';
+    font-size: 1.25rem;
+}
+
+.technical-details[open] summary::before {
+    content: '📄';
+}
+
+.details-content {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.details-content p {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .error-code {
+        gap: 0.5rem;
+    }
+    
+    .code-digit {
+        font-size: 5rem;
+    }
+    
+    .error-header h1 {
+        font-size: 2rem;
+    }
+    
+    .suggestions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-container {
+        flex-direction: column;
+    }
+    
+    .search-input,
+    .search-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .code-digit {
+        font-size: 4rem;
+    }
+    
+    .error-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .illustration-container {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .illustration-icon {
+        font-size: 4rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fill in the current URL
+    const urlElement = document.getElementById('requested-url');
+    if (urlElement && !urlElement.textContent.trim()) {
+        urlElement.textContent = window.location.pathname;
+    }
+    
+    // Search functionality
+    window.searchPages = function() {
+        const searchInput = document.getElementById('error-search');
+        const query = searchInput.value.toLowerCase().trim();
+        
+        if (!query) {
+            alert('Please enter something to search for.');
+            return;
+        }
+        
+        // Define searchable pages
+        const pages = [
+            { name: 'Dashboard', url: '/', keywords: ['home', 'dashboard', 'main', 'overview'] },
+            { name: 'Add Expense', url: '/add', keywords: ['add', 'expense', 'transaction', 'spend', 'money'] },
+            { name: 'History', url: '/history', keywords: ['history', 'transactions', 'past', 'records'] },
+            { name: 'Set Budget', url: '/set-budget', keywords: ['budget', 'set', 'limit', 'plan'] },
+            { name: 'Categories', url: '/categories', keywords: ['categories', 'manage', 'organize'] },
+            { name: 'Settings', url: '/settings', keywords: ['settings', 'preferences', 'configure'] },
+            { name: 'Profile', url: '/profile', keywords: ['profile', 'account', 'user'] },
+            { name: 'Help', url: '/help', keywords: ['help', 'support', 'faq', 'guide'] },
+            { name: 'Export', url: '/export-csv', keywords: ['export', 'download', 'backup', 'csv'] }
+        ];
+        
+        // Find matching pages
+        const matches = pages.filter(page => {
+            return page.name.toLowerCase().includes(query) || 
+                   page.keywords.some(keyword => keyword.includes(query));
+        });
+        
+        if (matches.length > 0) {
+            // Show matches
+            const message = `Found ${matches.length} page(s):\n\n` +
+                matches.map(m => `• ${m.name}`).join('\n') +
+                '\n\nRedirect to first match?';
+            
+            if (confirm(message)) {
+                window.location.href = matches[0].url;
+            }
+        } else {
+            alert('No pages found matching your search. Try different keywords.');
+        }
+    };
+    
+    // Auto-focus search input
+    const searchInput = document.getElementById('error-search');
+    if (searchInput) {
+        searchInput.focus();
+        
+        // Allow Enter key to trigger search
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchPages();
+            }
+        });
+    }
+    
+    // Add retry animation for illustration
+    const illustrationIcon = document.querySelector('.illustration-icon');
+    if (illustrationIcon) {
+        illustrationIcon.addEventListener('click', function() {
+            this.style.animation = 'none';
+            setTimeout(() => {
+                this.style.animation = 'searchRotate 5s linear infinite';
+            }, 10);
+        });
+    }
+    
+    // Add confetti effect on error code click (optional fun)
+    const errorCode = document.querySelector('.error-code');
+    if (errorCode) {
+        errorCode.addEventListener('click', function() {
+            const digits = this.querySelectorAll('.code-digit');
+            digits.forEach(digit => {
+                digit.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    digit.style.transform = 'scale(1)';
+                }, 300);
+            });
+        });
+    }
+});
+</script>
+
+{% endblock %}

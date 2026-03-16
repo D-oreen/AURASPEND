@@ -1,0 +1,1101 @@
+<!-- templates/export_categories.html -->
+{% extends "layout.html" %}
+
+{% block title %}Export Categories - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold mb-2">Export Categories</h1>
+            <p class="text-muted">Export your category data for analysis and backup</p>
+        </div>
+        <a href="{{ url_for('categories') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Categories
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Export Options Column -->
+        <div class="col-lg-8">
+            <!-- Export Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start mb-4">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-file-export fa-3x text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-4">
+                            <h4 class="fw-bold mb-2">Export Category Data</h4>
+                            <p class="text-muted mb-0">
+                                Download your categories with transaction statistics for analysis, 
+                                backup, or import into other applications.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Export Options -->
+                    <div class="row g-4">
+                        <!-- CSV Export -->
+                        <div class="col-md-6">
+                            <div class="card border h-100">
+                                <div class="card-body p-4">
+                                    <div class="text-center mb-4">
+                                        <div class="export-icon mb-3">
+                                            <i class="fas fa-file-csv fa-3x text-success"></i>
+                                        </div>
+                                        <h5 class="fw-bold mb-2">CSV Format</h5>
+                                        <p class="text-muted small mb-0">
+                                            Standard spreadsheet format compatible with Excel, Google Sheets, and Numbers
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="export-options">
+                                        <h6 class="fw-semibold mb-3">Export Options</h6>
+                                        
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeTransactions" checked>
+                                            <label class="form-check-label" for="includeTransactions">
+                                                Include transaction count and totals
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeLimits" checked>
+                                            <label class="form-check-label" for="includeLimits">
+                                                Include category limits and period
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="formatCurrency">
+                                            <label class="form-check-label" for="formatCurrency">
+                                                Format currency values (₹1,234.56)
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Date Range</label>
+                                            <select class="form-select" id="dateRange">
+                                                <option value="all" selected>All Time</option>
+                                                <option value="current_month">Current Month</option>
+                                                <option value="last_month">Last Month</option>
+                                                <option value="current_year">Current Year</option>
+                                                <option value="custom">Custom Range</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="custom-date-range d-none mb-3" id="customDateRange">
+                                            <div class="row g-2">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small">From Date</label>
+                                                    <input type="date" class="form-control form-control-sm" id="startDate">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small">To Date</label>
+                                                    <input type="date" class="form-control form-control-sm" id="endDate">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-grid mt-4">
+                                        <button class="btn btn-success" onclick="exportCSV()">
+                                            <i class="fas fa-download me-2"></i>Export as CSV
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JSON Export -->
+                        <div class="col-md-6">
+                            <div class="card border h-100">
+                                <div class="card-body p-4">
+                                    <div class="text-center mb-4">
+                                        <div class="export-icon mb-3">
+                                            <i class="fas fa-file-code fa-3x text-info"></i>
+                                        </div>
+                                        <h5 class="fw-bold mb-2">JSON Format</h5>
+                                        <p class="text-muted small mb-0">
+                                            Structured data format for developers and data analysis tools
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="export-options">
+                                        <h6 class="fw-semibold mb-3">Advanced Options</h6>
+                                        
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="jsonPretty" checked>
+                                            <label class="form-check-label" for="jsonPretty">
+                                                Pretty print (formatted JSON)
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="jsonMinify">
+                                            <label class="form-check-label" for="jsonMinify">
+                                                Minified (smaller file size)
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="jsonNested">
+                                            <label class="form-check-label" for="jsonNested">
+                                                Include nested transaction data
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Compression</label>
+                                            <select class="form-select" id="compression">
+                                                <option value="none" selected>No Compression</option>
+                                                <option value="gzip">GZIP Compression</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-grid mt-4">
+                                        <button class="btn btn-info" onclick="exportJSON()">
+                                            <i class="fas fa-download me-2"></i>Export as JSON
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Preview -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Export Preview</h5>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="refreshPreview()">
+                            <i class="fas fa-sync-alt me-1"></i>Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="preview-container">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Category Name</th>
+                                        <th>Color</th>
+                                        <th>Icon</th>
+                                        <th>Description</th>
+                                        <th>Limit</th>
+                                        <th>Limit Period</th>
+                                        <th>Transactions</th>
+                                        <th>Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="previewTable">
+                                    <!-- Preview data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="text-center py-4" id="loadingPreview">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading preview...</span>
+                            </div>
+                            <p class="text-muted mt-2">Loading preview data...</p>
+                        </div>
+                        
+                        <div class="text-center py-5 d-none" id="emptyPreview">
+                            <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No categories to preview</h5>
+                            <p class="text-muted mb-0">Create some categories first to see preview</p>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-stats mt-4 pt-4 border-top">
+                        <div class="row text-center">
+                            <div class="col-md-3 col-6">
+                                <div class="h5 fw-bold text-primary" id="previewCategoryCount">0</div>
+                                <small class="text-muted">Categories</small>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="h5 fw-bold text-success" id="previewTransactionCount">0</div>
+                                <small class="text-muted">Transactions</small>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="h5 fw-bold text-warning" id="previewTotalAmount">₹0</div>
+                                <small class="text-muted">Total Amount</small>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="h5 fw-bold text-info" id="previewFileSize">0 KB</div>
+                                <small class="text-muted">Estimated File Size</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Exports -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-calendar-alt text-primary me-2"></i>Schedule Automatic Exports
+                    </h5>
+                    
+                    <p class="text-muted mb-4">
+                        Set up automatic exports to backup your category data regularly.
+                    </p>
+                    
+                    <form id="scheduleForm">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Frequency</label>
+                                <select class="form-select" id="scheduleFrequency">
+                                    <option value="">Select frequency</option>
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly">Weekly (Every Monday)</option>
+                                    <option value="monthly">Monthly (1st of each month)</option>
+                                    <option value="quarterly">Quarterly</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Format</label>
+                                <select class="form-select" id="scheduleFormat">
+                                    <option value="csv">CSV</option>
+                                    <option value="json">JSON</option>
+                                    <option value="both">Both CSV & JSON</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Delivery Method</label>
+                                <select class="form-select" id="scheduleDelivery">
+                                    <option value="download">Download Link (Email)</option>
+                                    <option value="drive">Google Drive</option>
+                                    <option value="dropbox">Dropbox</option>
+                                    <option value="onedrive">OneDrive</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-12">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="scheduleActive">
+                                    <label class="form-check-label" for="scheduleActive">
+                                        Enable scheduled exports
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="button" class="btn btn-primary" onclick="saveSchedule()">
+                                <i class="fas fa-save me-2"></i>Save Schedule
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4">
+            <!-- Export History -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-history text-warning me-2"></i>Export History
+                        </h5>
+                        <span class="badge bg-warning">{{ export_history|length }}</span>
+                    </div>
+                    
+                    <div class="export-history-list">
+                        {% for export in export_history[:5] %}
+                        <div class="export-item p-3 border rounded mb-2">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="fw-semibold mb-0">{{ export.filename }}</h6>
+                                    <small class="text-muted">
+                                        <i class="far fa-calendar me-1"></i>{{ export.created_at|time_ago }}
+                                    </small>
+                                </div>
+                                <span class="badge {% if export.format == 'csv' %}bg-success{% else %}bg-info{% endif %}">
+                                    {{ export.format|upper }}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">{{ export.file_size }}</small>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="downloadExport('{{ export.id }}')">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary" 
+                                            onclick="shareExport('{{ export.id }}')">
+                                        <i class="fas fa-share-alt"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" 
+                                            onclick="deleteExport('{{ export.id }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if not export_history %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-file-export fa-2x text-muted mb-2"></i>
+                            <p class="text-muted small mb-0">No export history yet</p>
+                            <small class="text-muted">Export your data to see it here</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if export_history|length > 5 %}
+                    <a href="{{ url_for('export_history') }}" class="btn btn-outline-secondary w-100 mt-3">
+                        View All Exports
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Import Options -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-file-import text-success me-2"></i>Import Categories
+                    </h5>
+                    
+                    <div class="import-options">
+                        <p class="text-muted small mb-3">
+                            Import categories from other budgeting apps or from previous backups.
+                        </p>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Supported Formats</label>
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                <span class="badge bg-success">CSV</span>
+                                <span class="badge bg-info">JSON</span>
+                                <span class="badge bg-warning">Excel (.xlsx)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Source Applications</label>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge bg-light text-dark">Mint</span>
+                                <span class="badge bg-light text-dark">YNAB</span>
+                                <span class="badge bg-light text-dark">Wallet</span>
+                                <span class="badge bg-light text-dark">Spendee</span>
+                                <span class="badge bg-light text-dark">Excel</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#importModal">
+                                <i class="fas fa-upload me-2"></i>Import Categories
+                            </button>
+                            <a href="{{ url_for('import_guide') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-question-circle me-2"></i>Import Guide
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Tips -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-lightbulb text-primary me-2"></i>Export Tips
+                    </h5>
+                    
+                    <div class="tips-list">
+                        <div class="tip-item d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Regular Backups</h6>
+                                <p class="small text-muted mb-0">Export monthly to keep your data safe</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Data Analysis</h6>
+                                <p class="small text-muted mb-0">Use CSV for spreadsheet analysis</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Cloud Storage</h6>
+                                <p class="small text-muted mb-0">Save exports to cloud for safety</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fw-semibold mb-1 small">Yearly Archive</h6>
+                                <p class="small text-muted mb-0">Keep yearly archives for long-term tracking</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Import Categories</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Select File</label>
+                    <input type="file" class="form-control" id="importFile" accept=".csv,.json,.xlsx">
+                    <div class="form-text">Supported formats: CSV, JSON, Excel (.xlsx)</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Import Method</label>
+                    <select class="form-select" id="importMethod">
+                        <option value="merge" selected>Merge with existing categories</option>
+                        <option value="replace">Replace all categories</option>
+                        <option value="append">Add as new categories</option>
+                    </select>
+                </div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="importTransactions">
+                    <label class="form-check-label" for="importTransactions">
+                        Include transactions if available
+                    </label>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Importing will create a backup of your current categories first.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="startImport()">
+                    <i class="fas fa-upload me-2"></i>Start Import
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Success Modal -->
+<div class="modal fade" id="exportSuccessModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center p-5">
+                <div class="mb-4">
+                    <div class="success-icon mx-auto mb-3">
+                        <i class="fas fa-check-circle text-success fa-3x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3" id="exportSuccessTitle">Export Successful!</h4>
+                    <p class="text-muted mb-4" id="exportSuccessMessage">
+                        Your categories have been exported successfully.
+                    </p>
+                </div>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" id="downloadExportedFile">
+                        <i class="fas fa-download me-2"></i>Download File
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #1a7f37;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+}
+
+.export-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(26, 127, 55, 0.1), rgba(26, 127, 55, 0.2));
+}
+
+.card.border .export-icon {
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.2));
+}
+
+.export-item {
+    transition: all 0.2s;
+    background-color: rgba(255, 193, 7, 0.05);
+    border-color: rgba(255, 193, 7, 0.1);
+}
+
+.export-item:hover {
+    background-color: rgba(255, 193, 7, 0.1);
+}
+
+.tip-item {
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 1rem;
+}
+
+.tip-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.preview-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    background-color: #f8f9fa;
+}
+
+.preview-container table {
+    margin-bottom: 0;
+}
+
+.preview-container table th {
+    background-color: #f1f3f5;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.preview-stats {
+    background-color: rgba(26, 127, 55, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.success-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: rgba(40, 167, 69, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+/* Scrollbar styling */
+.preview-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.preview-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.preview-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.preview-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .export-icon {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .export-icon i {
+        font-size: 1.5rem;
+    }
+    
+    .preview-container {
+        max-height: 300px;
+    }
+}
+</style>
+
+<script>
+// Initialize preview on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadPreview();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Toggle custom date range
+    document.getElementById('dateRange').addEventListener('change', function() {
+        const customRangeDiv = document.getElementById('customDateRange');
+        if (this.value === 'custom') {
+            customRangeDiv.classList.remove('d-none');
+        } else {
+            customRangeDiv.classList.add('d-none');
+        }
+    });
+    
+    // Toggle JSON options
+    document.getElementById('jsonPretty').addEventListener('change', function() {
+        if (this.checked) {
+            document.getElementById('jsonMinify').checked = false;
+        }
+    });
+    
+    document.getElementById('jsonMinify').addEventListener('change', function() {
+        if (this.checked) {
+            document.getElementById('jsonPretty').checked = false;
+        }
+    });
+    
+    // Set default dates for custom range
+    const today = new Date();
+    const lastMonth = new Date();
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+    
+    document.getElementById('startDate').value = lastMonth.toISOString().split('T')[0];
+    document.getElementById('endDate').value = today.toISOString().split('T')[0];
+}
+
+// Load preview data
+async function loadPreview() {
+    try {
+        const response = await fetch('/api/categories/preview');
+        const data = await response.json();
+        
+        if (data.success) {
+            renderPreview(data.categories);
+            updatePreviewStats(data.stats);
+        } else {
+            showEmptyPreview();
+        }
+    } catch (error) {
+        console.error('Error loading preview:', error);
+        showEmptyPreview();
+    }
+}
+
+function renderPreview(categories) {
+    const tableBody = document.getElementById('previewTable');
+    tableBody.innerHTML = '';
+    
+    if (categories.length === 0) {
+        showEmptyPreview();
+        return;
+    }
+    
+    categories.forEach(category => {
+        const row = document.createElement('tr');
+        
+        // Format total amount with Indian Rupee symbol
+        const totalAmount = category.total_amount ? 
+            `₹${parseFloat(category.total_amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}` : 
+            '₹0.00';
+        
+        row.innerHTML = `
+            <td>
+                <div class="d-flex align-items-center">
+                    <div class="category-color me-2" style="background-color: ${category.color}; width: 12px; height: 12px; border-radius: 50%;"></div>
+                    ${category.name}
+                </div>
+            </td>
+            <td><span class="badge bg-light text-dark">${category.color}</span></td>
+            <td><i class="fas fa-${category.icon}"></i></td>
+            <td>${category.description || '-'}</td>
+            <td>${category.limit ? `₹${category.limit}` : '-'}</td>
+            <td>${category.limit_period || '-'}</td>
+            <td class="text-center">${category.transaction_count}</td>
+            <td class="fw-semibold ${category.total_amount > 0 ? 'text-danger' : ''}">
+                ${totalAmount}
+            </td>
+        `;
+        
+        tableBody.appendChild(row);
+    });
+    
+    // Hide loading, show table
+    document.getElementById('loadingPreview').classList.add('d-none');
+    document.getElementById('emptyPreview').classList.add('d-none');
+    tableBody.parentElement.parentElement.classList.remove('d-none');
+}
+
+function showEmptyPreview() {
+    document.getElementById('loadingPreview').classList.add('d-none');
+    document.getElementById('emptyPreview').classList.remove('d-none');
+    document.querySelector('.preview-container table').classList.add('d-none');
+}
+
+function updatePreviewStats(stats) {
+    document.getElementById('previewCategoryCount').textContent = stats.category_count;
+    document.getElementById('previewTransactionCount').textContent = stats.transaction_count;
+    document.getElementById('previewTotalAmount').textContent = 
+        `₹${parseFloat(stats.total_amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    
+    // Calculate estimated file size
+    const estimatedSize = (stats.category_count * 200) / 1024; // Rough estimate
+    document.getElementById('previewFileSize').textContent = `${estimatedSize.toFixed(1)} KB`;
+}
+
+function refreshPreview() {
+    document.getElementById('loadingPreview').classList.remove('d-none');
+    document.getElementById('emptyPreview').classList.add('d-none');
+    document.querySelector('.preview-container table').classList.add('d-none');
+    
+    setTimeout(() => {
+        loadPreview();
+    }, 500);
+}
+
+// Export functions
+async function exportCSV() {
+    const includeTransactions = document.getElementById('includeTransactions').checked;
+    const includeLimits = document.getElementById('includeLimits').checked;
+    const formatCurrency = document.getElementById('formatCurrency').checked;
+    const dateRange = document.getElementById('dateRange').value;
+    let startDate = '', endDate = '';
+    
+    if (dateRange === 'custom') {
+        startDate = document.getElementById('startDate').value;
+        endDate = document.getElementById('endDate').value;
+        
+        if (!startDate || !endDate) {
+            alert('Please select both start and end dates for custom range');
+            return;
+        }
+    }
+    
+    // Show loading
+    const exportBtn = event.target;
+    const originalText = exportBtn.innerHTML;
+    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Exporting...';
+    exportBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/export_categories_csv', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                include_transactions: includeTransactions,
+                include_limits: includeLimits,
+                format_currency: formatCurrency,
+                date_range: dateRange,
+                start_date: startDate,
+                end_date: endDate
+            })
+        });
+        
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            // Get filename from response headers
+            const contentDisposition = response.headers.get('Content-Disposition');
+            let filename = `categories_${new Date().toISOString().split('T')[0]}.csv`;
+            if (contentDisposition) {
+                const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                if (filenameMatch) filename = filenameMatch[1];
+            }
+            
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showExportSuccess('CSV', filename, blob.size);
+            addToExportHistory('CSV', filename, blob.size);
+        } else {
+            throw new Error('Export failed');
+        }
+    } catch (error) {
+        console.error('Export error:', error);
+        alert('Export failed. Please try again.');
+    } finally {
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+    }
+}
+
+async function exportJSON() {
+    const prettyPrint = document.getElementById('jsonPretty').checked;
+    const minify = document.getElementById('jsonMinify').checked;
+    const nestedData = document.getElementById('jsonNested').checked;
+    const compression = document.getElementById('compression').value;
+    
+    // Show loading
+    const exportBtn = event.target;
+    const originalText = exportBtn.innerHTML;
+    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Exporting...';
+    exportBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/export_categories_json', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                pretty_print: prettyPrint,
+                minify: minify,
+                nested_data: nestedData,
+                compression: compression
+            })
+        });
+        
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            // Get filename from response headers
+            const contentDisposition = response.headers.get('Content-Disposition');
+            let filename = `categories_${new Date().toISOString().split('T')[0]}.json`;
+            if (contentDisposition) {
+                const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                if (filenameMatch) filename = filenameMatch[1];
+            }
+            
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showExportSuccess('JSON', filename, blob.size);
+            addToExportHistory('JSON', filename, blob.size);
+        } else {
+            throw new Error('Export failed');
+        }
+    } catch (error) {
+        console.error('Export error:', error);
+        alert('Export failed. Please try again.');
+    } finally {
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+    }
+}
+
+function showExportSuccess(format, filename, fileSize) {
+    const fileSizeFormatted = (fileSize / 1024).toFixed(1) + ' KB';
+    
+    document.getElementById('exportSuccessTitle').textContent = `${format} Export Successful!`;
+    document.getElementById('exportSuccessMessage').innerHTML = `
+        Your categories have been exported successfully.<br>
+        <strong>${filename}</strong> (${fileSizeFormatted})
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('exportSuccessModal'));
+    modal.show();
+}
+
+function addToExportHistory(format, filename, fileSize) {
+    // In a real app, this would be sent to backend
+    console.log('Added to export history:', { format, filename, fileSize });
+    
+    // Update local UI
+    const exportHistoryList = document.querySelector('.export-history-list');
+    const exportItem = document.createElement('div');
+    exportItem.className = 'export-item p-3 border rounded mb-2';
+    exportItem.innerHTML = `
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+                <h6 class="fw-semibold mb-0">${filename}</h6>
+                <small class="text-muted">
+                    <i class="far fa-calendar me-1"></i>Just now
+                </small>
+            </div>
+            <span class="badge ${format === 'CSV' ? 'bg-success' : 'bg-info'}">
+                ${format}
+            </span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">${(fileSize / 1024).toFixed(1)} KB</small>
+            <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-share-alt"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    
+    exportHistoryList.insertBefore(exportItem, exportHistoryList.firstChild);
+    
+    // Update badge count
+    const badge = document.querySelector('.export-history-list').previousElementSibling.querySelector('.badge');
+    badge.textContent = parseInt(badge.textContent) + 1;
+}
+
+// Schedule exports
+function saveSchedule() {
+    const frequency = document.getElementById('scheduleFrequency').value;
+    const format = document.getElementById('scheduleFormat').value;
+    const delivery = document.getElementById('scheduleDelivery').value;
+    const active = document.getElementById('scheduleActive').checked;
+    
+    if (!frequency) {
+        alert('Please select a frequency');
+        return;
+    }
+    
+    fetch('/save_export_schedule', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            frequency: frequency,
+            format: format,
+            delivery: delivery,
+            active: active
+        })
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast('Export schedule saved successfully!');
+          }
+      });
+}
+
+// Import functions
+function startImport() {
+    const fileInput = document.getElementById('importFile');
+    const method = document.getElementById('importMethod').value;
+    const includeTransactions = document.getElementById('importTransactions').checked;
+    
+    if (!fileInput.files.length) {
+        alert('Please select a file to import');
+        return;
+    }
+    
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('method', method);
+    formData.append('include_transactions', includeTransactions);
+    
+    // Show loading
+    const importBtn = document.querySelector('#importModal .btn-primary');
+    const originalText = importBtn.innerHTML;
+    importBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Importing...';
+    importBtn.disabled = true;
+    
+    fetch('/import_categories', {
+        method: 'POST',
+        body: formData
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              showToast(`Successfully imported ${data.imported_count} categories!`, 'success');
+              bootstrap.Modal.getInstance(document.getElementById('importModal')).hide();
+              // Refresh preview
+              refreshPreview();
+          } else {
+              alert('Import failed: ' + data.error);
+          }
+      }).finally(() => {
+          importBtn.innerHTML = originalText;
+          importBtn.disabled = false;
+      });
+}
+
+// Export history actions
+function downloadExport(exportId) {
+    window.location.href = `/download_export/${exportId}`;
+}
+
+function shareExport(exportId) {
+    // In real app, this would open share options
+    alert('Share functionality would open here');
+}
+
+function deleteExport(exportId) {
+    if (confirm('Are you sure you want to delete this export?')) {
+        fetch(`/delete_export/${exportId}`, {
+            method: 'DELETE'
+        }).then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  showToast('Export deleted successfully');
+                  // Remove from UI
+                  const exportItem = document.querySelector(`[data-export-id="${exportId}"]`);
+                  if (exportItem) {
+                      exportItem.remove();
+                  }
+              }
+          });
+    }
+}
+
+// Toast notification
+function showToast(message, type = 'success') {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-bg-${type} border-0 position-fixed`;
+    toast.style.top = '20px';
+    toast.style.right = '20px';
+    toast.style.zIndex = '1050';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove toast after it hides
+    toast.addEventListener('hidden.bs.toast', function() {
+        document.body.removeChild(toast);
+    });
+}
+</script>
+{% endblock %}

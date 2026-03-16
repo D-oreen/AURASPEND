@@ -1,0 +1,873 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="help-page">
+    <!-- Header -->
+    <div class="help-header">
+        <h1>Help Center</h1>
+        <p class="help-subtitle">Get help with AuraSpend</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+        <div class="search-container">
+            <input type="text" placeholder="Search for help..." id="help-search" class="search-input">
+            <button class="search-btn">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                Search
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links">
+        <h2>Quick Links</h2>
+        <div class="links-grid">
+            <a href="#getting-started" class="link-card">
+                <span class="link-icon" aria-hidden="true">🚀</span>
+                <span class="link-text">Getting Started</span>
+            </a>
+            <a href="#transactions" class="link-card">
+                <span class="link-icon" aria-hidden="true">💰</span>
+                <span class="link-text">Transactions</span>
+            </a>
+            <a href="#budgets" class="link-card">
+                <span class="link-icon" aria-hidden="true">📊</span>
+                <span class="link-text">Budgets</span>
+            </a>
+            <a href="#categories" class="link-card">
+                <span class="link-icon" aria-hidden="true">🏷️</span>
+                <span class="link-text">Categories</span>
+            </a>
+            <a href="#settings" class="link-card">
+                <span class="link-icon" aria-hidden="true">⚙️</span>
+                <span class="link-text">Settings</span>
+            </a>
+            <a href="#troubleshooting" class="link-card">
+                <span class="link-icon" aria-hidden="true">🔧</span>
+                <span class="link-text">Troubleshooting</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- FAQ Sections -->
+    <div class="faq-sections">
+        
+        <!-- Getting Started -->
+        <section id="getting-started" class="faq-section">
+            <h2>
+                <span class="section-icon" aria-hidden="true">🚀</span>
+                Getting Started
+            </h2>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do I set up my PIN?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>When you first open AuraSpend, you'll be prompted to set up a 4-digit PIN. This PIN adds an extra layer of security to protect your financial data.</p>
+                    <ol>
+                        <li>Go to the PIN setup screen</li>
+                        <li>Enter a 4-6 digit PIN</li>
+                        <li>Confirm your PIN</li>
+                        <li>Click "Save PIN"</li>
+                    </ol>
+                    <p>You'll need to enter this PIN every time you open the app (or after 1 hour of inactivity).</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do I add my first transaction?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>To add your first transaction:</p>
+                    <ol>
+                        <li>Click the "Add Expense" button in the dashboard or navigation</li>
+                        <li>Enter the amount spent</li>
+                        <li>Select the date (defaults to today)</li>
+                        <li>Choose a category (Food, Transport, etc.)</li>
+                        <li>Select payment method (Cash, Card, UPI, etc.)</li>
+                        <li>Add an optional note for details</li>
+                        <li>Click "Add Transaction"</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    What currency should I use?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>AuraSpend supports multiple currencies:</p>
+                    <ul>
+                        <li><strong>Base Currency:</strong> This is your primary currency for all calculations. Set it in Settings → Currency.</li>
+                        <li><strong>Transaction Currency:</strong> You can enter transactions in any currency. AuraSpend will automatically convert them to your base currency using the latest exchange rates.</li>
+                    </ul>
+                    <p>Example: If your base currency is INR, but you spend $10 in USD, AuraSpend will convert $10 to INR based on current exchange rates.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions -->
+        <section id="transactions" class="faq-section">
+            <h2>
+                <span class="section-icon" aria-hidden="true">💰</span>
+                Transactions
+            </h2>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do I edit or delete a transaction?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>To edit or delete a transaction:</p>
+                    <ol>
+                        <li>Go to History from the navigation</li>
+                        <li>Find the transaction you want to modify</li>
+                        <li>Click the edit icon (✏️) to edit details</li>
+                        <li>Click the delete icon (🗑️) to remove the transaction</li>
+                    </ol>
+                    <p><strong>Note:</strong> Deleting a transaction is permanent and cannot be undone.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    Can I filter or search my transactions?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Yes! In the History page, you can:</p>
+                    <ul>
+                        <li><strong>Filter by Category:</strong> Use the category dropdown to show only specific categories</li>
+                        <li><strong>Filter by Month:</strong> Use the month dropdown to view transactions from a specific month</li>
+                        <li><strong>Search Notes:</strong> Use the search box to find transactions by keywords in the notes</li>
+                    </ul>
+                    <p>You can also combine these filters for more specific searches.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do currency conversions work?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>AuraSpend automatically converts all transactions to your base currency:</p>
+                    <ul>
+                        <li>When you add a transaction in a foreign currency, we use current exchange rates</li>
+                        <li>The exchange rate used is saved with each transaction</li>
+                        <li>You can see both the original amount and converted amount in your history</li>
+                        <li>All calculations (budgets, totals) use the converted base amounts</li>
+                    </ul>
+                    <p>To update exchange rates, restart the app to fetch the latest rates.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budgets -->
+        <section id="budgets" class="faq-section">
+            <h2>
+                <span class="section-icon" aria-hidden="true">📊</span>
+                Budgets
+            </h2>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do I set a budget?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>To set a budget:</p>
+                    <ol>
+                        <li>Go to "Set Budget" from the navigation</li>
+                        <li>Choose budget type (Weekly or Monthly)</li>
+                        <li>Enter your budget amount in your base currency</li>
+                        <li>Set start and end dates (optional - defaults suggested)</li>
+                        <li>Click "Save Budget"</li>
+                    </ol>
+                    <p>Your dashboard will show progress bars indicating how much of your budget you've spent.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    Can I have multiple budgets?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Currently, AuraSpend supports one active budget per type:</p>
+                    <ul>
+                        <li>One weekly budget</li>
+                        <li>One monthly budget</li>
+                    </ul>
+                    <p>When you create a new budget of the same type, it replaces the previous one. This keeps your budgeting simple and focused.</p>
+                    <p><em>Future updates may include category-specific budgets.</em></p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How are budget progress bars calculated?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Budget progress bars show:</p>
+                    <ul>
+                        <li><strong>Weekly Progress:</strong> Total spent this week vs your weekly budget</li>
+                        <li><strong>Monthly Progress:</strong> Total spent this month vs your monthly budget</li>
+                    </ul>
+                    <p>The progress bar colors indicate:</p>
+                    <ul>
+                        <li><span style="color: var(--success-color);">Green:</span> You're on track (less than 70% spent)</li>
+                        <li><span style="color: var(--warning-color);">Yellow:</span> Getting close (70-90% spent)</li>
+                        <li><span style="color: var(--error-color);">Red:</span> Over budget (more than 90% spent)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <section id="categories" class="faq-section">
+            <h2>
+                <span class="section-icon" aria-hidden="true">🏷️</span>
+                Categories
+            </h2>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do I add or remove categories?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>To manage categories:</p>
+                    <ol>
+                        <li>Go to "Manage Categories" from the navigation</li>
+                        <li>To add a category: Enter name in "New Category" field and click "Add"</li>
+                        <li>To delete a category: Click the delete button (🗑️) next to the category</li>
+                    </ol>
+                    <p><strong>Important:</strong> Deleting a category doesn't delete transactions with that category. Those transactions will keep their category name, but you won't be able to select it for new transactions.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    What are default categories?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>AuraSpend comes with these default categories:</p>
+                    <div class="categories-list">
+                        <span class="category-tag">Food</span>
+                        <span class="category-tag">Transport</span>
+                        <span class="category-tag">Shopping</span>
+                        <span class="category-tag">Bills</span>
+                        <span class="category-tag">Entertainment</span>
+                        <span class="category-tag">Healthcare</span>
+                        <span class="category-tag">Income</span>
+                        <span class="category-tag">Other</span>
+                    </div>
+                    <p>These categories cannot be deleted and are always available when adding transactions.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="settings" class="faq-section">
+            <h2>
+                <span class="section-icon" aria-hidden="true">⚙️</span>
+                Settings
+            </h2>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do I switch between light and dark mode?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>To change themes:</p>
+                    <ol>
+                        <li>Go to Settings</li>
+                        <li>Under "Appearance", click the theme toggle button</li>
+                        <li>The app will switch between light and dark mode</li>
+                    </ol>
+                    <p>Your theme preference is saved automatically.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    How do I export my data?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>To export your data:</p>
+                    <ol>
+                        <li>Go to Settings → Data & Backup</li>
+                        <li>Click "Export CSV" to download as spreadsheet</li>
+                        <li>Click "Export JSON" for a structured data file</li>
+                    </ol>
+                    <p>Exported files include all your transactions with dates, amounts, categories, and notes.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    What happens if I reset all data?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p><strong>⚠️ Warning: This action is irreversible!</strong></p>
+                    <p>Resetting all data will:</p>
+                    <ul>
+                        <li>Delete ALL transactions</li>
+                        <li>Delete ALL budgets</li>
+                        <li>Keep your settings and PIN</li>
+                        <li>Keep default categories</li>
+                    </ul>
+                    <p>This is useful if you want to start fresh with a new financial year or after major life changes.</p>
+                    <p><strong>Always export your data before resetting!</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section id="troubleshooting" class="faq-section">
+            <h2>
+                <span class="section-icon" aria-hidden="true">🔧</span>
+                Troubleshooting
+            </h2>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    I forgot my PIN. What should I do?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>If you forget your PIN:</p>
+                    <ol>
+                        <li>Close and reopen the app</li>
+                        <li>On the PIN entry screen, look for the "Forgot PIN" link</li>
+                        <li>You'll need to answer security questions or verify your email</li>
+                        <li>Once verified, you can set a new PIN</li>
+                    </ol>
+                    <p><strong>Note:</strong> For security reasons, we cannot recover your old PIN. You must reset it.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    Why are my currency conversions not updating?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>If currency conversions seem outdated:</p>
+                    <ul>
+                        <li><strong>Restart the app:</strong> Exchange rates are fetched on app startup</li>
+                        <li><strong>Check internet connection:</strong> Rates are fetched from reliable online sources</li>
+                        <li><strong>Verify currency codes:</strong> Make sure you're using standard 3-letter codes (USD, EUR, INR, etc.)</li>
+                    </ul>
+                    <p>If problems persist, you can manually set exchange rates in the transaction edit screen.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFAQ(this)">
+                    The app is running slow. What can I do?
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>If AuraSpend is running slowly:</p>
+                    <ul>
+                        <li><strong>Clear old data:</strong> Export and delete very old transactions</li>
+                        <li><strong>Check device storage:</strong> Ensure you have enough free space</li>
+                        <li><strong>Update the app:</strong> Make sure you have the latest version</li>
+                        <li><strong>Restart your device:</strong> This can clear memory issues</li>
+                    </ul>
+                    <p>If you have thousands of transactions, consider archiving old data by exporting and resetting periodically.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Contact Section -->
+    <div class="contact-section">
+        <div class="contact-card">
+            <h2>Still need help?</h2>
+            <p>Can't find what you're looking for? Contact our support team.</p>
+            
+            <div class="contact-options">
+                <a href="mailto:support@auraspend.com" class="contact-btn">
+                    <span class="btn-icon" aria-hidden="true">📧</span>
+                    Email Support
+                </a>
+                <a href="https://github.com/yourusername/auraspend/issues" class="contact-btn">
+                    <span class="btn-icon" aria-hidden="true">🐛</span>
+                    Report Bug
+                </a>
+                <a href="{{ url_for('contact') }}" class="contact-btn">
+                    <span class="btn-icon" aria-hidden="true">💬</span>
+                    Contact Form
+                </a>
+            </div>
+            
+            <div class="contact-info">
+                <p><small>Typical response time: 24-48 hours</small></p>
+                <p><small>Please include your app version and device details when reporting issues</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.help-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Header */
+.help-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-top: 1rem;
+}
+
+.help-header h1 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 2.5rem;
+}
+
+.help-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+/* Search */
+.search-section {
+    margin-bottom: 3rem;
+}
+
+.search-container {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.search-input {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    border: 2px solid var(--border-color);
+    border-radius: 50px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.search-btn {
+    padding: 1rem 2rem;
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.search-btn:hover {
+    background: var(--accent-color-dark);
+}
+
+/* Quick Links */
+.quick-links {
+    margin-bottom: 4rem;
+}
+
+.quick-links h2 {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+}
+
+.links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.link-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    border: 1px solid var(--border-color);
+}
+
+.link-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent-color);
+}
+
+.link-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.link-text {
+    font-weight: 500;
+    text-align: center;
+}
+
+/* FAQ Sections */
+.faq-sections {
+    margin-bottom: 4rem;
+}
+
+.faq-section {
+    margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.faq-section:last-child {
+    border-bottom: none;
+}
+
+.faq-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+}
+
+.section-icon {
+    font-size: 1.75rem;
+}
+
+/* FAQ Items */
+.faq-item {
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.faq-question {
+    width: 100%;
+    padding: 1.5rem;
+    background: var(--card-bg);
+    border: none;
+    text-align: left;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s ease;
+}
+
+.faq-question:hover {
+    background: var(--hover-bg);
+}
+
+.faq-toggle {
+    font-size: 1.5rem;
+    font-weight: 300;
+    transition: transform 0.3s ease;
+}
+
+.faq-answer {
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: var(--accent-soft);
+}
+
+.faq-answer.active {
+    padding: 1.5rem;
+    max-height: 1000px;
+}
+
+.faq-answer p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.faq-answer ol,
+.faq-answer ul {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+}
+
+.faq-answer li {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+/* Categories List */
+.categories-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.category-tag {
+    padding: 0.5rem 1rem;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Contact Section */
+.contact-section {
+    margin: 4rem 0;
+}
+
+.contact-card {
+    text-align: center;
+    padding: 3rem;
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+}
+
+.contact-card h2 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+}
+
+.contact-card p {
+    margin-bottom: 2rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.contact-options {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.contact-btn {
+    padding: 1rem 2rem;
+    background: var(--accent-color);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    transition: background 0.2s ease;
+}
+
+.contact-btn:hover {
+    background: var(--accent-color-dark);
+    color: white;
+}
+
+.contact-info {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .help-header h1 {
+        font-size: 2rem;
+    }
+    
+    .links-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .search-container {
+        flex-direction: column;
+    }
+    
+    .search-input,
+    .search-btn {
+        width: 100%;
+        border-radius: 8px;
+    }
+    
+    .faq-question {
+        font-size: 1rem;
+        padding: 1.25rem;
+    }
+    
+    .contact-options {
+        flex-direction: column;
+    }
+    
+    .contact-btn {
+        justify-content: center;
+    }
+    
+    .contact-card {
+        padding: 2rem 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .links-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .faq-section h2 {
+        font-size: 1.25rem;
+    }
+}
+</style>
+
+<script>
+// FAQ Toggle Functionality
+function toggleFAQ(button) {
+    const answer = button.nextElementSibling;
+    const toggle = button.querySelector('.faq-toggle');
+    
+    // Close all other FAQs in the same section
+    const section = button.closest('.faq-section');
+    const allQuestions = section.querySelectorAll('.faq-question');
+    
+    allQuestions.forEach(q => {
+        if (q !== button) {
+            const otherAnswer = q.nextElementSibling;
+            const otherToggle = q.querySelector('.faq-toggle');
+            otherAnswer.classList.remove('active');
+            otherToggle.textContent = '+';
+        }
+    });
+    
+    // Toggle current FAQ
+    answer.classList.toggle('active');
+    toggle.textContent = answer.classList.contains('active') ? '−' : '+';
+}
+
+// Search Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('help-search');
+    const searchBtn = document.querySelector('.search-btn');
+    
+    function performSearch() {
+        const query = searchInput.value.toLowerCase().trim();
+        
+        if (!query) {
+            // Show all FAQs if search is empty
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.style.display = '';
+            });
+            return;
+        }
+        
+        // Hide all FAQ sections first
+        document.querySelectorAll('.faq-section').forEach(section => {
+            section.style.display = 'none';
+        });
+        
+        // Show only matching FAQs
+        document.querySelectorAll('.faq-item').forEach(item => {
+            const question = item.querySelector('.faq-question').textContent.toLowerCase();
+            const answer = item.querySelector('.faq-answer').textContent.toLowerCase();
+            
+            if (question.includes(query) || answer.includes(query)) {
+                item.style.display = '';
+                // Show the parent section
+                item.closest('.faq-section').style.display = 'block';
+                // Open the FAQ to show answer
+                item.querySelector('.faq-answer').classList.add('active');
+                item.querySelector('.faq-toggle').textContent = '−';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        // Scroll to first matching result
+        const firstMatch = document.querySelector('.faq-item[style=""]');
+        if (firstMatch) {
+            firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+    
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            performSearch();
+        }
+    });
+    
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            
+            const target = document.querySelector(targetId);
+            if (target) {
+                // Close all FAQs first
+                document.querySelectorAll('.faq-answer').forEach(answer => {
+                    answer.classList.remove('active');
+                });
+                document.querySelectorAll('.faq-toggle').forEach(toggle => {
+                    toggle.textContent = '+';
+                });
+                
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    
+    // Open FAQ if URL has hash
+    const hash = window.location.hash;
+    if (hash) {
+        const targetSection = document.querySelector(hash);
+        if (targetSection) {
+            setTimeout(() => {
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    }
+});
+</script>
+
+{% endblock %}

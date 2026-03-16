@@ -1,0 +1,705 @@
+<!-- templates/budgets.html -->
+{% extends "layout.html" %}
+
+{% block title %}Manage Budgets — AuraSpend{% endblock %}
+
+{% block content %}
+<div class="budgets-container">
+  <header class="page-header">
+    <h1 class="page-title">Manage Your Budgets</h1>
+    <p class="page-subtitle">
+      Set spending limits and stay accountable with God's provision in mind
+    </p>
+  </header>
+
+  <!-- Budget Overview Cards -->
+  <div class="budget-overview">
+    <!-- Total Monthly Budget -->
+    <div class="overview-card">
+      <div class="overview-icon">
+        <i class="fas fa-calendar-alt"></i>
+      </div>
+      <div class="overview-content">
+        <h3>Total Monthly Budget</h3>
+        {% set total_monthly_budget = monthly_budgets|selectattr("category_id", "none")|list %}
+        {% if total_monthly_budget %}
+          {% set budget = total_monthly_budget[0] %}
+          <div class="overview-amount">
+            <span class="amount">{{ "%.2f"|format(budget.amount) }}</span>
+          </div>
+          <div class="overview-progress">
+            <div class="progress">
+              {% set monthly_percent = (budget.spending / budget.amount * 100) if budget.amount > 0 else 0 %}
+              <div class="progress-bar {% if monthly_percent > 90 %}bg-danger{% elif monthly_percent > 70 %}bg-warning{% else %}bg-info{% endif %}" 
+                   style="width: {{ monthly_percent|min(100) }}%"></div>
+            </div>
+            <div class="d-flex justify-content-between">
+              <small>Spent: {{ "%.2f"|format(budget.spending) }}</small>
+              <small>Left: {{ "%.2f"|format(budget.remaining) }}</small>
+            </div>
+          </div>
+        {% else %}
+          <div class="overview-amount">
+            <span class="amount">0.00</span>
+          </div>
+          <small class="text-muted">No monthly budget set</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Total Weekly Budget -->
+    <div class="overview-card">
+      <div class="overview-icon">
+        <i class="fas fa-calendar-week"></i>
+      </div>
+      <div class="overview-content">
+        <h3>Total Weekly Budget</h3>
+        {% set total_weekly_budget = weekly_budgets|selectattr("category_id", "none")|list %}
+        {% if total_weekly_budget %}
+          {% set budget = total_weekly_budget[0] %}
+          <div class="overview-amount">
+            <span class="amount">{{ "%.2f"|format(budget.amount) }}</span>
+          </div>
+          <div class="overview-progress">
+            <div class="progress">
+              {% set weekly_percent = (budget.spending / budget.amount * 100) if budget.amount > 0 else 0 %}
+              <div class="progress-bar {% if weekly_percent > 90 %}bg-danger{% elif weekly_percent > 70 %}bg-warning{% else %}bg-success{% endif %}" 
+                   style="width: {{ weekly_percent|min(100) }}%"></div>
+            </div>
+            <div class="d-flex justify-content-between">
+              <small>Spent: {{ "%.2f"|format(budget.spending) }}</small>
+              <small>Left: {{ "%.2f"|format(budget.remaining) }}</small>
+            </div>
+          </div>
+        {% else %}
+          <div class="overview-amount">
+            <span class="amount">0.00</span>
+          </div>
+          <small class="text-muted">No weekly budget set</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Category Count -->
+    <div class="overview-card">
+      <div class="overview-icon">
+        <i class="fas fa-tags"></i>
+      </div>
+      <div class="overview-content">
+        <h3>Category Budgets</h3>
+        <div class="overview-amount">
+          <span class="amount">{{ categories|length }}</span>
+        </div>
+        <small>Categories with budgets</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Budget Setting Area -->
+  <div class="budget-settings">
+    <!-- Add/Update Budget Forms -->
+    <div class="budget-forms">
+      <!-- Set Total Budget Form -->
+      <div class="budget-form-card">
+        <div class="form-header">
+          <h3><i class="fas fa-bullseye me-2"></i>Set Total Budget</h3>
+          <p class="form-help">Set your overall spending limit</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_budget') }}" class="budget-form">
+          <input type="hidden" name="category_id" value="">
+          
+          <div class="form-group">
+            <label class="form-label">Budget Period</label>
+            <select class="form-select" name="period" id="totalPeriod" required>
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="totalAmount" class="form-label">Budget Amount</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="totalAmount" name="amount" 
+                     step="0.01" min="0" placeholder="0.00" required>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-save me-2"></i>Save Total Budget
+          </button>
+        </form>
+      </div>
+
+      <!-- Add Category Budget Form -->
+      <div class="budget-form-card">
+        <div class="form-header">
+          <h3><i class="fas fa-tags me-2"></i>Add Category Budget</h3>
+          <p class="form-help">Set budget for specific category</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_budget') }}" class="budget-form">
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" name="category_id" required>
+              <option value="">Select a category</option>
+              {% for category in categories %}
+              <option value="{{ category.id }}">{{ category.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Budget Period</label>
+            <select class="form-select" name="period" required>
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Budget Amount</label>
+            <div class="input-group">
+              <input type="number" class="form-control" name="amount" 
+                     step="0.01" min="0" placeholder="0.00" required>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-plus me-2"></i>Add Category Budget
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Current Budgets List -->
+    <div class="budgets-list">
+      <div class="section-header">
+        <h3><i class="fas fa-list me-2"></i>Current Budgets</h3>
+        <p class="section-subtitle">Your active spending limits</p>
+      </div>
+      
+      {% if monthly_budgets or weekly_budgets %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Period</th>
+                <th>Budget Amount</th>
+                <th>Spent</th>
+                <th>Remaining</th>
+                <th>Progress</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Total Budgets First -->
+              {% for budget_list, period_name in [(monthly_budgets, 'Monthly'), (weekly_budgets, 'Weekly')] %}
+                {% for budget in budget_list %}
+                  {% if budget.category_id == None %}
+                  <tr class="budget-row total-budget">
+                    <td>
+                      <strong>Total Budget</strong>
+                    </td>
+                    <td>
+                      <span class="badge {% if period_name == 'Monthly' %}bg-info{% else %}bg-success{% endif %}">
+                        {{ period_name }}
+                      </span>
+                    </td>
+                    <td>
+                      <strong>{{ "%.2f"|format(budget.amount) }}</strong>
+                    </td>
+                    <td class="{% if budget.spending > 0 %}text-danger{% endif %}">
+                      {{ "%.2f"|format(budget.spending) }}
+                    </td>
+                    <td class="{% if budget.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                      {{ "%.2f"|format(budget.remaining) }}
+                    </td>
+                    <td>
+                      {% set percent = (budget.spending / budget.amount * 100) if budget.amount > 0 else 0 %}
+                      <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {% if percent > 90 %}bg-danger{% elif percent > 70 %}bg-warning{% else %}{% if period_name == 'Monthly' %}bg-info{% else %}bg-success{% endif %}{% endif %}" 
+                             style="width: {{ percent|min(100) }}%"></div>
+                      </div>
+                      <small>{{ "%.0f"|format(percent) }}%</small>
+                    </td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary edit-budget-btn"
+                              data-bs-toggle="modal" 
+                              data-bs-target="#editBudgetModal"
+                              data-budget-id="{{ budget.id }}"
+                              data-budget-amount="{{ budget.amount }}"
+                              data-budget-period="{{ budget.period }}"
+                              data-budget-category="">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+              
+              <!-- Category Budgets -->
+              {% for budget_list, period_name in [(monthly_budgets, 'Monthly'), (weekly_budgets, 'Weekly')] %}
+                {% for budget in budget_list %}
+                  {% if budget.category_id %}
+                    {% set category = categories|selectattr("id", "equalto", budget.category_id)|first %}
+                    {% if category %}
+                    <tr class="budget-row">
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="category-icon me-2">
+                            <i class="fas {{ category.icon|default('fa-tag') }}"></i>
+                          </div>
+                          {{ category.name }}
+                        </div>
+                      </td>
+                      <td>
+                        <span class="badge {% if period_name == 'Monthly' %}bg-info{% else %}bg-success{% endif %}">
+                          {{ period_name }}
+                        </span>
+                      </td>
+                      <td>{{ "%.2f"|format(budget.amount) }}</td>
+                      <td class="text-danger">{{ "%.2f"|format(budget.spending) }}</td>
+                      <td class="{% if budget.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                        {{ "%.2f"|format(budget.remaining) }}
+                      </td>
+                      <td>
+                        {% set percent = (budget.spending / budget.amount * 100) if budget.amount > 0 else 0 %}
+                        <div class="progress" style="height: 8px;">
+                          <div class="progress-bar {% if percent > 90 %}bg-danger{% elif percent > 70 %}bg-warning{% else %}{% if period_name == 'Monthly' %}bg-info{% else %}bg-success{% endif %}{% endif %}" 
+                               style="width: {{ percent|min(100) }}%"></div>
+                        </div>
+                        <small>{{ "%.0f"|format(percent) }}%</small>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-primary edit-budget-btn me-1"
+                                data-bs-toggle="modal" 
+                                data-bs-target="#editBudgetModal"
+                                data-budget-id="{{ budget.id }}"
+                                data-budget-amount="{{ budget.amount }}"
+                                data-budget-period="{{ budget.period }}"
+                                data-budget-category="{{ category.id }}">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <form action="{{ url_for('delete_budget', budget_id=budget.id) }}" 
+                              method="POST" 
+                              class="d-inline"
+                              onsubmit="return confirm('Delete this budget?');">
+                          <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="fas fa-chart-pie fa-3x"></i>
+          </div>
+          <h4>No Budgets Set Yet</h4>
+          <p>Start by setting a total budget or adding category-specific budgets</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Spiritual Encouragement -->
+  <div class="spiritual-reminder">
+    <div class="verse-card">
+      <div class="verse-icon">
+        <i class="fas fa-bible"></i>
+      </div>
+      <div class="verse-content">
+        <blockquote class="verse-text">
+          "The plans of the diligent lead to profit as surely as haste leads to poverty."
+        </blockquote>
+        <cite class="verse-reference">Proverbs 21:5 (NIV)</cite>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Budget Modal -->
+<div class="modal fade" id="editBudgetModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Budget</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('edit_budget') }}">
+        <input type="hidden" id="editBudgetId" name="budget_id">
+        <div class="modal-body">
+          <div class="form-group mb-3">
+            <label class="form-label">New Budget Amount</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="editBudgetAmount" name="amount" step="0.01" min="0" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Edit Budget Modal Handler
+  const editModal = document.getElementById('editBudgetModal');
+  if (editModal) {
+    editModal.addEventListener('show.bs.modal', function(event) {
+      const button = event.relatedTarget;
+      const budgetId = button.getAttribute('data-budget-id');
+      const budgetAmount = button.getAttribute('data-budget-amount');
+      
+      document.getElementById('editBudgetId').value = budgetId;
+      document.getElementById('editBudgetAmount').value = budgetAmount;
+    });
+  }
+
+  // Set default values for total budget form based on existing budgets
+  const totalPeriod = document.getElementById('totalPeriod');
+  const totalAmount = document.getElementById('totalAmount');
+  
+  // Check if we have existing budgets to pre-fill
+  {% if monthly_budgets %}
+    {% for budget in monthly_budgets %}
+      {% if budget.category_id == None %}
+        // Pre-fill monthly total budget
+        if (totalPeriod) totalPeriod.value = 'monthly';
+        if (totalAmount) totalAmount.value = '{{ budget.amount }}';
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  
+  {% if weekly_budgets %}
+    {% for budget in weekly_budgets %}
+      {% if budget.category_id == None %}
+        // Pre-fill weekly total budget if monthly not found
+        if (totalPeriod && !totalPeriod.value) totalPeriod.value = 'weekly';
+        if (totalAmount && !totalAmount.value) totalAmount.value = '{{ budget.amount }}';
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+});
+</script>
+
+<style>
+.budgets-container {
+  padding: 2rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+  color: #7f8c8d;
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Budget Overview */
+.budget-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.overview-card {
+  background: white;
+  border-radius: 15px;
+  padding: 1.5rem;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: transform 0.3s;
+}
+
+.overview-card:hover {
+  transform: translateY(-5px);
+}
+
+.overview-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+}
+
+.overview-content {
+  flex: 1;
+}
+
+.overview-content h3 {
+  font-size: 1rem;
+  color: #7f8c8d;
+  margin-bottom: 0.5rem;
+}
+
+.overview-amount .amount {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.overview-progress {
+  margin-top: 0.5rem;
+}
+
+.overview-progress .progress {
+  height: 6px;
+  margin-bottom: 0.25rem;
+}
+
+.overview-progress small {
+  font-size: 0.8rem;
+  color: #7f8c8d;
+}
+
+/* Budget Settings */
+.budget-settings {
+  background: white;
+  border-radius: 15px;
+  padding: 2rem;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+  margin-bottom: 3rem;
+}
+
+.budget-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.budget-form-card {
+  background: #f8f9ff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  border: 1px solid #e1e5e9;
+}
+
+.form-header h3 {
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.form-help {
+  color: #7f8c8d;
+  margin-bottom: 1.5rem;
+}
+
+.budget-form .form-group {
+  margin-bottom: 1.5rem;
+}
+
+.budget-form .form-label {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.budget-form .form-control,
+.budget-form .form-select {
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  padding: 10px 15px;
+}
+
+.budget-form .form-control:focus,
+.budget-form .form-select:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  padding: 12px 20px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: transform 0.3s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Budgets List */
+.budgets-list {
+  margin-top: 2rem;
+}
+
+.section-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f1f2f6;
+}
+
+.section-header h3 {
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+}
+
+.section-subtitle {
+  color: #7f8c8d;
+  margin-top: 0.5rem;
+}
+
+.table {
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.table thead th {
+  background: #f8f9ff;
+  border-bottom: 2px solid #e1e5e9;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.budget-row.total-budget {
+  background-color: #f0f7ff;
+}
+
+.budget-row:hover {
+  background-color: #f8f9ff;
+}
+
+.category-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e1e5e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #667eea;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: #f8f9ff;
+  border-radius: 10px;
+}
+
+.empty-icon {
+  color: #bdc3c7;
+  margin-bottom: 1rem;
+}
+
+.empty-state h4 {
+  color: #7f8c8d;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  color: #95a5a6;
+  margin-bottom: 1.5rem;
+}
+
+/* Spiritual Reminder */
+.spiritual-reminder {
+  margin-top: 3rem;
+}
+
+.verse-card {
+  background: linear-gradient(135deg, #f8f9ff 0%, #e3e6ff 100%);
+  border-radius: 15px;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-left: 5px solid #667eea;
+}
+
+.verse-icon {
+  font-size: 2rem;
+  color: #667eea;
+}
+
+.verse-content {
+  flex: 1;
+}
+
+.verse-text {
+  font-style: italic;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+
+.verse-reference {
+  font-weight: 600;
+  color: #667eea;
+  font-style: normal;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .budget-overview {
+    grid-template-columns: 1fr;
+  }
+  
+  .budget-forms {
+    grid-template-columns: 1fr;
+  }
+  
+  .table-responsive {
+    font-size: 0.9rem;
+  }
+  
+  .verse-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+</style>
+{% endblock %}

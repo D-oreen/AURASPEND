@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+{% block title %}Register — AuraSpend{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <header class="auth-card__header">
+      <h1 class="auth-card__title">Create Your Account</h1>
+      <p class="auth-card__subtitle">
+        Join AuraSpend and start your journey towards godly financial stewardship
+      </p>
+    </header>
+
+    <div class="auth-card__body">
+      <form method="POST" action="{{ url_for('register') }}" class="auth-form" novalidate>
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label for="name" class="form-label">
+            <i class="fas fa-user form-icon"></i> Full Name
+          </label>
+          <input type="text" name="name" class="form-control" placeholder="Enter your full name" required>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email" class="form-label">
+            <i class="fas fa-envelope form-icon"></i> Email Address
+          </label>
+          <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password" class="form-label">
+            <i class="fas fa-lock form-icon"></i> Password
+          </label>
+          <input type="password" name="password" class="form-control" placeholder="Create a strong password" required>
+          <div class="password-hints">
+            <small>• At least 8 characters</small>
+            <small>• Include letters and numbers</small>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label for="confirm_password" class="form-label">
+            <i class="fas fa-lock form-icon"></i> Confirm Password
+          </label>
+          <input type="password" name="confirm_password" class="form-control" placeholder="Confirm your password" required>
+        </div>
+
+        <!-- Currency Preference -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-money-bill-wave form-icon"></i> Preferred Currency
+          </label>
+          <select name="currency" id="currency" class="form-control">
+            <option value="TZS" selected>🇹🇿 Tanzanian Shilling (TZS)</option>
+            <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+            <option value="USD">🇺🇸 US Dollar (USD)</option>
+            <option value="EUR">🇪🇺 Euro (EUR)</option>
+            <option value="GBP">🇬🇧 British Pound (GBP)</option>
+            <option value="KES">🇰🇪 Kenyan Shilling (KES)</option>
+            <option value="UGX">🇺🇬 Ugandan Shilling (UGX)</option>
+            <option value="NGN">🇳🇬 Nigerian Naira (NGN)</option>
+            <option value="ZAR">🇿🇦 South African Rand (ZAR)</option>
+          </select>
+        </div>
+
+        <!-- Weekly Budget -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-calendar-week form-icon"></i> Weekly Budget (Optional)
+          </label>
+          <div class="input-with-currency">
+            <span class="currency-symbol" id="currencySymbol">TSh</span>
+            <input type="number" name="weekly_budget" class="form-control" placeholder="0.00" step="0.01">
+          </div>
+          <small class="form-text">You can set this later in settings</small>
+        </div>
+
+        <!-- Terms -->
+        <div class="form-group">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+            <label class="form-check-label" for="terms">
+              I agree to the <a href="{{ url_for('terms') }}" target="_blank">Terms of Service</a>
+              and <a href="{{ url_for('privacy') }}" target="_blank">Privacy Policy</a>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary btn-block btn-lg">
+            <i class="fas fa-user-plus me-2"></i>Create Account
+          </button>
+        </div>
+
+        <!-- Spiritual Note -->
+        <div class="spiritual-note">
+          <div class="verse-card">
+            <div class="verse-text">
+              "Commit to the LORD whatever you do, and he will establish your plans."
+            </div>
+            <div class="verse-reference">Proverbs 16:3 (NIV)</div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <footer class="auth-card__footer">
+      <p class="auth-card__footer-text">
+        Already have an account?
+        <a href="{{ url_for('login') }}" class="auth-card__link">Sign in here</a>
+      </p>
+    </footer>
+  </div>
+</div>
+{% endblock %}

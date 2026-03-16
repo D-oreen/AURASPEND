@@ -1,0 +1,708 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="contact-container">
+    <div class="contact-card">
+        <!-- Header Section -->
+        <div class="contact-header">
+            <h1>Contact Us</h1>
+            <p class="contact-subtitle">Have questions or feedback? We'd love to hear from you!</p>
+        </div>
+
+        <div class="contact-layout">
+            <!-- Left: Contact Form -->
+            <div class="contact-form-section">
+                <form method="POST" action="{{ url_for('contact') }}" class="contact-form">
+                    {% if csrf_token %}
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% endif %}
+                    
+                    {% if success %}
+                    <div class="alert alert-success" role="alert">
+                        {{ success }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if error %}
+                    <div class="alert alert-error" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Name Field -->
+                    <div class="form-group">
+                        <label for="name" class="form-label">
+                            Your Name
+                            <span class="form-required">*</span>
+                        </label>
+                        <input 
+                            id="name" 
+                            type="text" 
+                            name="name" 
+                            required
+                            placeholder="Enter your name"
+                            class="form-input"
+                            value="{{ request.form.name or '' }}"
+                            autofocus
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            Email Address
+                            <span class="form-required">*</span>
+                        </label>
+                        <input 
+                            id="email" 
+                            type="email" 
+                            name="email" 
+                            required
+                            placeholder="you@example.com"
+                            class="form-input"
+                            value="{{ request.form.email or '' }}"
+                            maxlength="150"
+                        >
+                    </div>
+
+                    <!-- Subject Field -->
+                    <div class="form-group">
+                        <label for="subject" class="form-label">
+                            Subject
+                            <span class="form-required">*</span>
+                        </label>
+                        <select id="subject" name="subject" class="form-input" required>
+                            <option value="" disabled selected>Select a topic</option>
+                            <option value="general" {% if request.form.subject == 'general' %}selected{% endif %}>General Inquiry</option>
+                            <option value="bug" {% if request.form.subject == 'bug' %}selected{% endif %}>Report a Bug</option>
+                            <option value="feature" {% if request.form.subject == 'feature' %}selected{% endif %}>Feature Request</option>
+                            <option value="account" {% if request.form.subject == 'account' %}selected{% endif %}>Account Help</option>
+                            <option value="feedback" {% if request.form.subject == 'feedback' %}selected{% endif %}>Product Feedback</option>
+                            <option value="other" {% if request.form.subject == 'other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Message Field -->
+                    <div class="form-group">
+                        <label for="message" class="form-label">
+                            Message
+                            <span class="form-required">*</span>
+                        </label>
+                        <textarea 
+                            id="message" 
+                            name="message" 
+                            required
+                            placeholder="Tell us what's on your mind..."
+                            class="form-textarea"
+                            rows="6"
+                            maxlength="2000"
+                        >{{ request.form.message or '' }}</textarea>
+                        <div class="form-help">
+                            Please be as detailed as possible. This helps us assist you better.
+                        </div>
+                    </div>
+
+                    <!-- Privacy Consent -->
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="privacy_consent" name="privacy_consent" required>
+                            <label for="privacy_consent" class="checkbox-label">
+                                I agree to the processing of my data according to the 
+                                <a href="{{ url_for('privacy') }}" target="_blank">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary btn--full">
+                            <span class="btn__icon">📨</span>
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right: Contact Info -->
+            <div class="contact-info-section">
+                <div class="info-card">
+                    <h2>Get in Touch</h2>
+                    <p class="info-description">
+                        Our team typically responds within 24 hours. For urgent matters, 
+                        please check our FAQ section first.
+                    </p>
+
+                    <!-- Contact Methods -->
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <div class="method-icon">📧</div>
+                            <div class="method-content">
+                                <h3>Email Us</h3>
+                                <p>support@expensetracker.com</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="method-icon">📱</div>
+                            <div class="method-content">
+                                <h3>Mobile App</h3>
+                                <p>Get help directly in the app</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="method-icon">🕒</div>
+                            <div class="method-content">
+                                <h3>Response Time</h3>
+                                <p>24-48 hours</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ Link -->
+                    <div class="faq-link">
+                        <h3>Quick Help</h3>
+                        <ul class="faq-links">
+                            <li>
+                                <a href="{{ url_for('faq') }}#account">
+                                    <span class="link-icon">👤</span>
+                                    Account & Login Issues
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('faq') }}#transactions">
+                                    <span class="link-icon">💳</span>
+                                    Managing Transactions
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('faq') }}#reports">
+                                    <span class="link-icon">📊</span>
+                                    Reports & Analytics
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('faq') }}#privacy">
+                                    <span class="link-icon">🔒</span>
+                                    Privacy & Security
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Social Links -->
+                    <div class="social-links">
+                        <h3>Follow Us</h3>
+                        <div class="social-icons">
+                            <a href="https://twitter.com/expensetracker" class="social-icon" aria-label="Twitter">
+                                🐦
+                            </a>
+                            <a href="https://facebook.com/expensetracker" class="social-icon" aria-label="Facebook">
+                                📘
+                            </a>
+                            <a href="https://instagram.com/expensetracker" class="social-icon" aria-label="Instagram">
+                                📸
+                            </a>
+                            <a href="https://github.com/expensetracker" class="social-icon" aria-label="GitHub">
+                                💻
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.contact-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.contact-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow-md);
+}
+
+.contact-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.contact-header h1 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+    font-size: 2.25rem;
+}
+
+.contact-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+}
+
+.contact-form-section {
+    padding-right: 1rem;
+    border-right: 1px solid var(--border-color);
+}
+
+.contact-info-section {
+    padding-left: 1rem;
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 1.75rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.form-required {
+    color: var(--error-color);
+}
+
+.form-input,
+.form-textarea,
+select.form-input {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+select.form-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 150px;
+}
+
+.form-help {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-light);
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.checkbox-group input[type="checkbox"] {
+    margin-top: 0.25rem;
+    accent-color: var(--accent-color);
+}
+
+.checkbox-label {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.checkbox-label a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.checkbox-label a:hover {
+    text-decoration: underline;
+}
+
+/* Alert Styles */
+.alert {
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.alert-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+}
+
+.alert-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-border);
+}
+
+/* Form Actions */
+.form-actions {
+    margin-top: 2rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.btn--primary {
+    background: var(--accent-color);
+    color: white;
+    font-weight: 600;
+}
+
+.btn--primary:hover {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn--full {
+    width: 100%;
+}
+
+.btn__icon {
+    font-size: 1.1rem;
+}
+
+/* Contact Info Styles */
+.info-card {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 2rem;
+    height: 100%;
+}
+
+.info-card h2 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+}
+
+.info-description {
+    margin: 0 0 2rem 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.contact-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.contact-method {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.method-icon {
+    font-size: 1.75rem;
+    color: var(--accent-color);
+    background: var(--accent-soft);
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.method-content h3 {
+    margin: 0 0 0.25rem 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.method-content p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.faq-link h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+}
+
+.faq-links {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2.5rem 0;
+}
+
+.faq-links li {
+    margin-bottom: 0.75rem;
+}
+
+.faq-links li:last-child {
+    margin-bottom: 0;
+}
+
+.faq-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.faq-links a:hover {
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    transform: translateX(5px);
+}
+
+.link-icon {
+    font-size: 1.25rem;
+}
+
+.social-links h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+}
+
+.social-icons {
+    display: flex;
+    gap: 1rem;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.social-icon:hover {
+    background: var(--accent-color);
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 992px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .contact-form-section {
+        padding-right: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 2rem;
+    }
+    
+    .contact-info-section {
+        padding-left: 0;
+    }
+    
+    .contact-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .contact-subtitle {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .contact-container {
+        padding: 0 0.75rem;
+        margin: 1rem auto;
+    }
+    
+    .contact-card {
+        padding: 1.5rem;
+        border-radius: 12px;
+    }
+    
+    .contact-header {
+        margin-bottom: 2rem;
+    }
+    
+    .info-card {
+        padding: 1.5rem;
+    }
+    
+    .contact-method {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.75rem;
+    }
+    
+    .method-icon {
+        margin: 0 auto;
+    }
+    
+    .btn {
+        padding: 0.875rem 1.5rem;
+        width: 100%;
+    }
+    
+    .social-icons {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .contact-card {
+        padding: 1.25rem;
+    }
+    
+    .info-card {
+        padding: 1.25rem;
+    }
+    
+    .form-input,
+    .form-textarea,
+    select.form-input {
+        padding: 0.75rem;
+    }
+    
+    .faq-links a {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .social-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.25rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter for message textarea
+    const messageTextarea = document.getElementById('message');
+    const charLimit = 2000;
+    
+    if (messageTextarea) {
+        // Create character counter element
+        const counter = document.createElement('div');
+        counter.className = 'char-counter';
+        counter.style.fontSize = '0.875rem';
+        counter.style.color = 'var(--text-light)';
+        counter.style.marginTop = '0.5rem';
+        counter.style.textAlign = 'right';
+        
+        messageTextarea.parentNode.appendChild(counter);
+        
+        // Update counter function
+        function updateCounter() {
+            const currentLength = messageTextarea.value.length;
+            counter.textContent = `${currentLength} / ${charLimit} characters`;
+            
+            if (currentLength > charLimit * 0.9) {
+                counter.style.color = 'var(--warning-color)';
+            } else if (currentLength > charLimit * 0.75) {
+                counter.style.color = 'var(--text-secondary)';
+            } else {
+                counter.style.color = 'var(--text-light)';
+            }
+        }
+        
+        // Initialize counter
+        updateCounter();
+        
+        // Update on input
+        messageTextarea.addEventListener('input', updateCounter);
+        
+        // Enforce character limit
+        messageTextarea.addEventListener('input', function() {
+            if (this.value.length > charLimit) {
+                this.value = this.value.substring(0, charLimit);
+                updateCounter();
+            }
+        });
+    }
+    
+    // Form submission handling
+    const contactForm = document.querySelector('.contact-form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="btn__icon">⏳</span> Sending...';
+            
+            // In a real app, you would handle the form submission here
+            // For now, we'll just simulate a small delay
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }, 2000);
+        });
+    }
+    
+    // Auto-resize textarea
+    function autoResizeTextarea(textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = (textarea.scrollHeight) + 'px';
+    }
+    
+    if (messageTextarea) {
+        messageTextarea.addEventListener('input', function() {
+            autoResizeTextarea(this);
+        });
+        
+        // Initial resize
+        autoResizeTextarea(messageTextarea);
+    }
+});
+</script>
+{% endblock %}

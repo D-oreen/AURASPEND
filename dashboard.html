@@ -1,0 +1,470 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard — AuraSpend{% endblock %}
+
+{% block content %}
+<div class="dashboard container">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="dashboard-header__content">
+      <h1 class="dashboard-header__title">Dashboard Overview</h1>
+      <p class="dashboard-header__subtitle">
+        <span class="dashboard-header__date">{{ current_date or "Today" }}</span>
+        <span class="dashboard-header__separator">•</span>
+        <span class="dashboard-header__balance">Base Currency: {{ current_user.base_currency }}</span>
+      </p>
+    </div>
+
+    <div class="dashboard-header__actions">
+      <a href="{{ url_for('add_expense') }}" class="btn btn--primary btn--icon" aria-label="Add expense">
+        <span class="btn__icon" aria-hidden="true">＋</span>
+        <span>Add Expense</span>
+      </a>
+
+      <button class="btn btn--outline btn--icon" id="refresh-data" aria-label="Refresh dashboard">
+        <span class="btn__icon" aria-hidden="true">↻</span>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Stats grid -->
+  <section class="stats-grid" aria-label="Key statistics">
+
+    <!-- Weekly -->
+    <article class="stat-card stat-card--weekly" role="region" aria-labelledby="weekly-title">
+      <header class="stat-card__header">
+        <h3 id="weekly-title" class="stat-card__title">
+          <span class="stat-card__icon" aria-hidden="true">📅</span>
+          Weekly Budget
+        </h3>
+        <div class="stat-card__period">This Week</div>
+      </header>
+
+      <div class="stat-card__content">
+        <div class="stat-card__main-value">
+          {{ "%.2f"|format(remaining_week|default(0.0)) }} <span class="stat-card__currency">{{ current_user.base_currency }}</span>
+        </div>
+        <div class="stat-card__subtitle">Remaining Balance</div>
+
+        <div class="stat-card__progress" aria-hidden="true">
+          {%- set weekly_spent = spent_week|default(0.0) -%}
+          {%- set weekly_remaining = remaining_week|default(0.0) -%}
+          {%- set weekly_total = (weekly_spent + weekly_remaining) if (weekly_spent + weekly_remaining) > 0 else 0 -%}
+          {%- set weekly_percentage = ((weekly_spent / weekly_total) * 100) if weekly_total > 0 else 0 -%}
+          {%- if weekly_percentage > 90 -%}
+            {%- set weekly_progress_color = 'var(--error-color)' -%}
+          {%- elif weekly_percentage > 70 -%}
+            {%- set weekly_progress_color = 'var(--warning-color)' -%}
+          {%- else -%}
+            {%- set weekly_progress_color = 'var(--success-color)' -%}
+          {%- endif -%}
+
+          <div class="stat-card__progress-bar" role="progressbar"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ weekly_percentage|round(0)|int }}"
+               data-percentage="{{ weekly_percentage|round(0)|int }}" data-color="{{ weekly_progress_color }}">
+            <div class="stat-card__progress-fill">
+            </div>
+          </div>
+
+
+          <div class="stat-card__progress-label">
+            <span class="stat-card__progress-text">Spent: {{ "%.2f"|format(weekly_spent) }} {{ current_user.base_currency }}</span>
+            <span class="stat-card__progress-percent">{{ weekly_percentage|round(0)|int }}%</span>
+          </div>
+        </div>
+
+        <div class="stat-card__meta">
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Daily Avg</span>
+            <span class="stat-card__meta-value">
+              {{ "%.2f"|format((weekly_spent / 7) if weekly_spent else 0.0) }} {{ current_user.base_currency }}
+            </span>
+          </div>
+
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Days Left</span>
+            <!--<span class="stat-card__meta-value">
+              {{ (7 - current_weekday)|default(7) }}
+            </span>-->
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Monthly -->
+    <article class="stat-card stat-card--monthly" role="region" aria-labelledby="monthly-title">
+      <header class="stat-card__header">
+        <h3 id="monthly-title" class="stat-card__title">
+          <span class="stat-card__icon" aria-hidden="true">📊</span>
+          Monthly Budget
+        </h3>
+        <div class="stat-card__period">{{ current_month or "This Month" }}</div>
+      </header>
+
+      <div class="stat-card__content">
+        <div class="stat-card__main-value">
+          {{ "%.2f"|format(remaining_month|default(0.0)) }} <span class="stat-card__currency">{{ current_user.base_currency }}</span>
+        </div>
+        <div class="stat-card__subtitle">Remaining Balance</div>
+
+        <div class="stat-card__progress" aria-hidden="true">
+          {%- set month_spent = spent_month|default(0.0) -%}
+          {%- set month_remaining = remaining_month|default(0.0) -%}
+          {%- set month_total = (month_spent + month_remaining) if (month_spent + month_remaining) > 0 else 0 -%}
+          {%- set month_percentage = ((month_spent / month_total) * 100) if month_total > 0 else 0 -%}
+          {%- if month_percentage > 90 -%}
+            {%- set month_color = 'var(--error-color)' -%}
+          {%- elif month_percentage > 70 -%}
+            {%- set month_color = 'var(--warning-color)' -%}
+          {%- else -%}
+            {%- set month_color = 'var(--success-color)' -%}
+          {%- endif -%}
+
+          <div class="stat-card__progress-bar" role="progressbar"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ month_percentage|round(0)|int }}"
+               data-percentage="{{ month_percentage|round(0)|int }}" data-color="{{ month_color }}">
+            <div class="stat-card__progress-fill">
+            </div>
+          </div>
+
+          <div class="stat-card__progress-label">
+            <span class="stat-card__progress-text">Spent: {{ "%.2f"|format(month_spent) }} {{ current_user.base_currency }}</span>
+            <span class="stat-card__progress-percent">{{ month_percentage|round(0)|int }}%</span>
+          </div>
+        </div>
+
+        <div class="stat-card__meta">
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Daily Avg</span>
+            <span class="stat-card__meta-value">
+              {% if days_in_month and days_in_month > 0 %}
+                {{ "%.2f"|format((month_spent / days_in_month)) }} {{ current_user.base_currency }}
+              {% else %}
+                0.00 {{ current_user.base_currency }}
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Month Progress</span>
+            <span class="stat-card__meta-value">
+              {% if days_in_month and days_in_month > 0 and current_day is defined %}
+                {{ ((current_day / days_in_month) * 100) | round(0) | int }}%
+              {% else %}
+                0%
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Verse card -->
+    <aside class="verse-card" role="complementary" aria-labelledby="verse-title">
+      <header class="verse-card__header">
+        <h3 id="verse-title" class="verse-card__title">
+          <span class="verse-card__icon" aria-hidden="true">🙏</span>
+          Today's Encouragement
+        </h3>
+        <button class="verse-card__refresh" id="refresh-verse" aria-label="Get new verse">↻</button>
+      </header>
+
+      <div class="verse-card__content">
+        {% if verse and verse.text %}
+          <div class="verse-card__verse">
+            <blockquote class="verse-card__text">"{{ verse.text }}"</blockquote>
+            <cite class="verse-card__reference">{{ verse.reference }}</cite>
+            {% if verse.version %}
+              <div class="verse-card__version">{{ verse.version }}</div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="verse-card__empty">
+            <p class="verse-card__empty-text">No verse available.</p>
+            <button class="btn btn--text" onclick="loadDailyVerse()">Load Daily Verse</button>
+          </div>
+        {% endif %}
+      </div>
+
+      <footer class="verse-card__footer">
+        <small class="verse-card__hint">Reflect on this throughout your day</small>
+      </footer>
+    </aside>
+
+    <!-- Quick stats -->
+    <section class="quick-stats-card" aria-label="Quick stats">
+      <h3 class="quick-stats-card__title"><span class="quick-stats-card__icon" aria-hidden="true">⚡</span>Quick Stats</h3>
+
+      <div class="quick-stats-card__grid">
+        <div class="quick-stat" title="Recent expenses">
+          <div class="quick-stat__value">{{ recent_txs|length if recent_txs else 0 }}</div>
+          <div class="quick-stat__label">Recent Expenses</div>
+          <div class="quick-stat__trend {% if recent_trend is defined and recent_trend > 0 %}quick-stat__trend--up{% elif recent_trend is defined and recent_trend < 0 %}quick-stat__trend--down{% endif %}">
+            {% if recent_trend is defined %}
+              {{ recent_trend|abs|round(0)|int }}% {{ 'more' if recent_trend > 0 else 'less' }} than last week
+            {% else %}
+              No trend data
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="quick-stat" title="Average daily spend">
+          <div class="quick-stat__value">{{ "%.2f"|format(avg_daily_spend|default(0.0)) }}</div>
+          <div class="quick-stat__label">Avg Daily Spend</div>
+          <div class="quick-stat__sub">{{ current_user.base_currency }}</div>
+        </div>
+
+        <div class="quick-stat" title="Top category">
+          <div class="quick-stat__value">{{ top_category or "None" }}</div>
+          <div class="quick-stat__label">Top Category</div>
+          <div class="quick-stat__sub">
+            {% if top_category_amount %}
+              {{ "%.2f"|format(top_category_amount) }} {{ current_user.base_currency }}
+            {% else %}
+              No data
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="quick-stat" title="Days since last">
+          <div class="quick-stat__value">{{ days_since_last|default(0) }}</div>
+          <div class="quick-stat__label">Days Since Last</div>
+          <div class="quick-stat__sub">Expense</div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Recent transactions -->
+  <section class="recent-section" aria-labelledby="recent-title">
+    <div class="recent-section__header">
+      <h2 id="recent-title" class="recent-section__title">
+        <span class="recent-section__icon" aria-hidden="true">📋</span>
+        Recent Transactions
+      </h2>
+
+      <div class="recent-section__actions">
+        <a href="{{ url_for('history') }}" class="btn btn--text btn--icon" aria-label="View all transactions">
+          <span>View All</span>
+          <span class="btn__icon" aria-hidden="true">→</span>
+        </a>
+
+        <div class="recent-section__filter">
+          <label for="tx-filter" class="sr-only">Filter transactions</label>
+          <select id="tx-filter" class="filter-select" aria-controls="transactions-table">
+            <option value="all">All Transactions</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="large">Large Expenses</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="transactions-table-container" id="transactions-table">
+      <table class="transactions-table" aria-label="Recent transactions">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Category</th>
+            <th scope="col">Method</th>
+            <th scope="col">Notes</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if recent_txs %}
+            {% for t in recent_txs %}
+              <tr class="transaction-row" data-category="{{ t.category }}" data-amount="{{ t.base_amount }}">
+                <td class="tx-date">
+                  {% if t.date is string %}
+                    {% set parts = t.date.split('-') %}
+                    <div class="tx-date__day">{{ parts[2] if parts|length >= 3 else t.date }}</div>
+                    <div class="tx-date__month">
+                      {% if parts|length >= 2 %}
+                        {% set m = parts[1]|int %}
+                        {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+                        {{ months[m-1] if m >=1 and m <=12 else parts[1] }}
+                      {% else %}
+                        {{ t.date }}
+                      {% endif %}
+                    </div>
+                  {% elif t.date %}
+                    <div class="tx-date__day">{{ t.date.strftime('%d') }}</div>
+                    <div class="tx-date__month">{{ t.date.strftime('%b') }}</div>
+                  {% else %}
+                    <div class="tx-date__day">--</div>
+                    <div class="tx-date__month">---</div>
+                  {% endif %}
+                </td>
+
+                <td class="tx-amount">
+                  <div class="tx-amount__primary">{{ "%.2f"|format(t.base_amount) }} <span class="tx-currency">{{ current_user.base_currency }}</span></div>
+                  {% if t.currency and t.currency != current_user.base_currency %}
+                    <div class="tx-amount__secondary"><small>({{ t.raw_amount }} {{ t.currency }})</small></div>
+                  {% endif %}
+                </td>
+
+                <td class="tx-category">
+                  <span class="category-badge category-badge--{{ (t.category|lower|replace(' ', '-')) if t.category else 'other' }}">
+                    {{ t.category or 'Uncategorized' }}
+                  </span>
+                </td>
+
+                <td class="tx-method">
+                  <div class="payment-method">
+                    <span class="payment-method__icon" aria-hidden="true">
+                      {% if t.payment_method == 'Cash' %}💵{% elif t.payment_method == 'Card' %}💳{% elif t.payment_method == 'Transfer' %}↔️{% else %}💰{% endif %}
+                    </span>
+                    <span>{{ t.payment_method or 'Unknown' }}</span>
+                  </div>
+                </td>
+
+                <td class="tx-notes">
+                  {% if t.notes %}
+                    <button class="notes-toggle" aria-label="View notes" data-notes="{{ t.notes|e }}">{{ '📝' }}</button>
+                  {% else %}
+                    <span class="tx-notes__empty">—</span>
+                  {% endif %}
+                </td>
+
+                <td class="tx-actions">
+                  <div class="action-buttons">
+                    <button class="action-btn action-btn--edit" aria-label="Edit" onclick="editTransaction('{{ t.id }}')">✏️</button>
+                    <button class="action-btn action-btn--delete" aria-label="Delete" onclick="deleteTransaction('{{ t.id }}')">🗑️</button>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr class="transaction-row--empty">
+              <td colspan="6">
+                <div class="empty-state">
+                  <span class="empty-state__icon" aria-hidden="true">📭</span>
+                  <p class="empty-state__text">No recent transactions found.</p>
+                  <a href="{{ url_for('add_expense') }}" class="btn btn--primary">Add Your First Expense</a>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if recent_txs %}
+      <div class="recent-section__summary" aria-hidden="true">
+        <div class="summary-item">
+          <span class="summary-item__label">Total Shown:</span>
+          <span class="summary-item__value">
+            {%- set total_amount = recent_txs|sum(attribute='base_amount') -%}
+            {{ "%.2f"|format(total_amount) }} {{ current_user.base_currency }}
+          </span>
+        </div>
+
+        <div class="summary-item">
+          <span class="summary-item__label">Average:</span>
+          <span class="summary-item__value">
+            {{ "%.2f"|format((total_amount / recent_txs|length) if recent_txs|length > 0 else 0.0) }} {{ current_user.base_currency }}
+          </span>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Refresh button behavior
+  const refreshBtn = document.getElementById('refresh-data');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function() {
+      this.classList.add('loading');
+      this.disabled = true;
+      // short feedback, then reload
+      setTimeout(() => location.reload(), 500);
+    });
+  }
+
+  // Verse refresh
+  const verseRefresh = document.getElementById('refresh-verse');
+  if (verseRefresh) {
+    verseRefresh.addEventListener('click', function() {
+      fetch('/api/daily-verse')
+        .then(r => { if (!r.ok) throw new Error('Network error'); return r.json(); })
+        .then(data => {
+          if (!data || !data.verse) return alert('No verse returned');
+          const container = document.querySelector('.verse-card__content');
+          if (!container) return;
+          container.innerHTML = `
+            <div class="verse-card__verse">
+              <blockquote class="verse-card__text">${data.verse.text}</blockquote>
+              <cite class="verse-card__reference">${data.verse.reference}</cite>
+              ${data.verse.version ? `<div class="verse-card__version">${data.verse.version}</div>` : ''}
+            </div>`;
+        })
+        .catch(() => alert('Failed to load new verse.'));
+    });
+  }
+
+  // Transaction filter
+  const txFilter = document.getElementById('tx-filter');
+  if (txFilter) {
+    txFilter.addEventListener('change', function() {
+      const val = this.value;
+      const rows = document.querySelectorAll('.transaction-row');
+      rows.forEach(row => {
+        let show = true;
+        if (val === 'week') {
+          // crude filter by day-of-month difference
+          const dayEl = row.querySelector('.tx-date__day');
+          if (dayEl) {
+            const day = parseInt(dayEl.textContent, 10);
+            const today = new Date().getDate();
+            show = (today - day) <= 7;
+          }
+        } else if (val === 'large') {
+          const amount = parseFloat(row.dataset.amount || 0);
+          show = amount > 100;
+        } // 'month' or 'all' show everything
+        row.style.display = show ? '' : 'none';
+      });
+    });
+  }
+
+  // Apply progress bar styles from data attributes
+  document.querySelectorAll('.stat-card__progress-bar').forEach(bar => {
+    const percentage = bar.dataset.percentage || 0;
+    const color = bar.dataset.color || 'var(--success-color)';
+    const fill = bar.querySelector('.stat-card__progress-fill');
+    if (fill) {
+      fill.style.width = percentage + '%';
+      fill.style.backgroundColor = color;
+    }
+  });
+
+  // Notes toggle (simple alert; can be replaced with modal)
+  document.querySelectorAll('.notes-toggle').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const notes = this.dataset.notes;
+      if (notes) alert(notes);
+    });
+  });
+});
+
+// global helpers
+function editTransaction(id) { window.location.href = '/edit/' + id; }
+function deleteTransaction(id) {
+  if (!confirm('Delete this transaction?')) return;
+  fetch('/delete/' + id, { method: 'DELETE' })
+    .then(r => { if (!r.ok) throw new Error('delete failed'); location.reload(); })
+    .catch(() => alert('Failed to delete.'));
+}
+function loadDailyVerse() { location.reload(); }
+</script>
+{% endblock %}

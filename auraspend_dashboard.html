@@ -1,0 +1,278 @@
+<!-- templates/auraspend_dashboard.html -->
+{% extends "layout.html" %}
+{% block title %}AuraSpend Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard container">
+  <!-- AuraSpend Header -->
+  <header class="dashboard-header">
+    <div class="dashboard-header__content">
+      <h1 class="dashboard-header__title">⚡ AuraSpend Dashboard</h1>
+      <p class="dashboard-header__subtitle">
+        <span class="dashboard-header__date">{{ aura_data.remaining_days }} days remaining</span>
+        <span class="dashboard-header__separator">•</span>
+        <span class="dashboard-header__balance">Daily Limit: {{ "%.2f"|format(aura_data.daily_limit) }} {{ current_user.base_currency }}</span>
+      </p>
+    </div>
+
+    <div class="dashboard-header__actions">
+      <a href="{{ url_for('add_expense') }}" class="btn btn--primary btn--icon">
+        <span class="btn__icon">＋</span>
+        <span>Add Expense</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- AuraSpend Core Stats -->
+  <section class="stats-grid" aria-label="AuraSpend key statistics">
+    <!-- Remaining Balance -->
+    <article class="stat-card stat-card--monthly">
+      <header class="stat-card__header">
+        <h3 class="stat-card__title">
+          <span class="stat-card__icon">💰</span>
+          Remaining Balance
+        </h3>
+        <div class="stat-card__period">{{ aura_data.start_date.strftime('%b %d') }} - {{ aura_data.end_date.strftime('%b %d') }}</div>
+      </header>
+
+      <div class="stat-card__content">
+        <div class="stat-card__main-value">
+          {{ "%.2f"|format(aura_data.remaining_balance) }} <span class="stat-card__currency">{{ current_user.base_currency }}</span>
+        </div>
+        <div class="stat-card__subtitle">Available to spend</div>
+
+        <div class="stat-card__progress" aria-hidden="true">
+          {%- set spent_percentage = ((aura_data.total_spent / aura_data.total_budget) * 100) if aura_data.total_budget > 0 else 0 -%}
+          {%- if spent_percentage > 90 -%}
+            {%- set progress_color = 'var(--error-color)' -%}
+          {%- elif spent_percentage > 70 -%}
+            {%- set progress_color = 'var(--warning-color)' -%}
+          {%- else -%}
+            {%- set progress_color = 'var(--success-color)' -%}
+          {%- endif -%}
+
+          <div class="stat-card__progress-bar" role="progressbar"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ spent_percentage|round(0)|int }}"
+               data-percentage="{{ spent_percentage|round(0)|int }}" data-color="{{ progress_color }}">
+            <div class="stat-card__progress-fill"></div>
+          </div>
+
+          <div class="stat-card__progress-label">
+            <span class="stat-card__progress-text">Spent: {{ "%.2f"|format(aura_data.total_spent) }} {{ current_user.base_currency }}</span>
+            <span class="stat-card__progress-percent">{{ spent_percentage|round(0)|int }}%</span>
+          </div>
+        </div>
+
+        <div class="stat-card__meta">
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Daily Limit</span>
+            <span class="stat-card__meta-value">
+              {{ "%.2f"|format(aura_data.daily_limit) }} {{ current_user.base_currency }}
+            </span>
+          </div>
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Monthly Projection</span>
+            <span class="stat-card__meta-value">
+              {{ "%.2f"|format(aura_data.monthly_limit) }} {{ current_user.base_currency }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Today's Spending -->
+    <article class="stat-card stat-card--weekly">
+      <header class="stat-card__header">
+        <h3 class="stat-card__title">
+          <span class="stat-card__icon">📊</span>
+          Today's Spending
+        </h3>
+        <div class="stat-card__period">{{ today_date }}</div>
+      </header>
+
+      <div class="stat-card__content">
+        <div class="stat-card__main-value">
+          {{ "%.2f"|format(spent_today) }} <span class="stat-card__currency">{{ current_user.base_currency }}</span>
+        </div>
+        <div class="stat-card__subtitle">vs Daily Limit: {{ "%.2f"|format(aura_data.daily_limit) }}</div>
+
+        <div class="stat-card__progress" aria-hidden="true">
+          {%- set today_percentage = ((spent_today / aura_data.daily_limit) * 100) if aura_data.daily_limit > 0 else 0 -%}
+          {%- if spent_today > aura_data.daily_limit -%}
+            {%- set today_color = 'var(--error-color)' -%}
+          {%- elif today_percentage > 70 -%}
+            {%- set today_color = 'var(--warning-color)' -%}
+          {%- else -%}
+            {%- set today_color = 'var(--success-color)' -%}
+          {%- endif -%}
+
+          <div class="stat-card__progress-bar" role="progressbar"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ today_percentage|round(0)|int }}"
+               data-percentage="{{ today_percentage|round(0)|int }}" data-color="{{ today_color }}">
+            <div class="stat-card__progress-fill"></div>
+          </div>
+
+          <div class="stat-card__progress-label">
+            <span class="stat-card__progress-text">
+              {% if spent_today > aura_data.daily_limit %}
+                Overspent by {{ "%.2f"|format(spent_today - aura_data.daily_limit) }}
+              {% else %}
+                Remaining: {{ "%.2f"|format(aura_data.daily_limit - spent_today) }}
+              {% endif %}
+            </span>
+            <span class="stat-card__progress-percent">{{ today_percentage|round(0)|int }}%</span>
+          </div>
+        </div>
+
+        <div class="stat-card__meta">
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Status</span>
+            <span class="stat-card__meta-value">
+              {% if spent_today > aura_data.daily_limit %}
+                <span style="color: var(--error-color);">🔴 Overspent</span>
+              {% elif today_percentage > 70 %}
+                <span style="color: var(--warning-color);">🟡 Caution</span>
+              {% else %}
+                <span style="color: var(--success-color);">🟢 On Track</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="stat-card__meta-item">
+            <span class="stat-card__meta-label">Days Left</span>
+            <span class="stat-card__meta-value">{{ aura_data.remaining_days }}</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- AuraSpend Verse Card -->
+    <aside class="verse-card" role="complementary">
+      <header class="verse-card__header">
+        <h3 class="verse-card__title">
+          <span class="verse-card__icon">📖</span>
+          {{ verse_status }} Wisdom
+        </h3>
+      </header>
+
+      <div class="verse-card__content">
+        <div class="verse-card__verse">
+          <blockquote class="verse-card__text">"{{ verse.text }}"</blockquote>
+          <cite class="verse-card__reference">{{ verse.reference }}</cite>
+        </div>
+      </div>
+
+      <footer class="verse-card__footer">
+        <small class="verse-card__hint">AuraSpend: {{ verse_context_message }}</small>
+      </footer>
+    </aside>
+
+    <!-- Buffer Status -->
+    <section class="quick-stats-card">
+      <h3 class="quick-stats-card__title"><span class="quick-stats-card__icon">🛡️</span>Buffer Status</h3>
+      <div class="quick-stats-card__grid">
+        <div class="quick-stat">
+          <div class="quick-stat__value">{{ "%.1f"|format(buffer_days) }}</div>
+          <div class="quick-stat__label">Buffer Days</div>
+          <div class="quick-stat__trend {% if buffer_days < 7 %}quick-stat__trend--up{% endif %}">
+            {% if buffer_days < 3 %}Very Low{% elif buffer_days < 7 %}Low{% else %}Good{% endif %}
+          </div>
+        </div>
+
+        <div class="quick-stat">
+          <div class="quick-stat__value">{{ "%.2f"|format(daily_avg_remaining) }}</div>
+          <div class="quick-stat__label">Daily Avg Left</div>
+          <div class="quick-stat__sub">{{ current_user.base_currency }}</div>
+        </div>
+
+        <div class="quick-stat">
+          <div class="quick-stat__value">{{ "%.2f"|format(aura_data.total_budget) }}</div>
+          <div class="quick-stat__label">Total Budget</div>
+          <div class="quick-stat__sub">{{ current_user.base_currency }}</div>
+        </div>
+
+        <div class="quick-stat">
+          <div class="quick-stat__value">{{ "%.2f"|format(aura_data.monthly_limit) }}</div>
+          <div class="quick-stat__label">Monthly Limit</div>
+          <div class="quick-stat__sub">{{ current_user.base_currency }}</div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Gentle Suggestions (Only if buffer low) -->
+  {% if suggestions %}
+  <section class="suggestions-section">
+    <div class="suggestions-section__header">
+      <h3><span class="suggestions-section__icon">💡</span> Gentle Suggestions</h3>
+      <small class="suggestions-section__subtitle">When buffer is less than 7 days</small>
+    </div>
+    <div class="suggestions-section__content">
+      <ul class="suggestions-list">
+        {% for suggestion in suggestions %}
+        <li class="suggestion-item">{{ suggestion }}</li>
+        {% endfor %}
+      </ul>
+      <div class="suggestions-note">
+        <small>📖 Proverbs 10:4 - "Lazy hands make for poverty, but diligent hands bring wealth."</small>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Recent Expenses -->
+  <section class="recent-section">
+    <div class="recent-section__header">
+      <h2><span class="recent-section__icon">📋</span> Recent Expenses</h2>
+      <a href="{{ url_for('expenses') }}" class="btn btn--text">View All</a>
+    </div>
+    
+    <!-- Use your existing transaction table -->
+    {% include 'partials/transaction_table.html' %}
+  </section>
+</div>
+
+<style>
+.suggestions-section {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  border-left: 4px solid var(--warning-color);
+}
+.suggestions-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0;
+}
+.suggestion-item {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+.suggestions-note {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Apply progress bar styles
+  document.querySelectorAll('.stat-card__progress-bar').forEach(bar => {
+    const percentage = bar.dataset.percentage || 0;
+    const color = bar.dataset.color || 'var(--success-color)';
+    const fill = bar.querySelector('.stat-card__progress-fill');
+    if (fill) {
+      fill.style.width = percentage + '%';
+      fill.style.backgroundColor = color;
+    }
+  });
+});
+</script>
+{% endblock %}

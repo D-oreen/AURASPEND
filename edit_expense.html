@@ -1,0 +1,426 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h1>Edit Transaction</h1>
+            <p class="form-subtitle">Update transaction details</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('edit_expense', id=tx.id) }}" class="transaction-form">
+            {% if csrf_token %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+            
+            {% if error %}
+            <div class="alert alert-error" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Amount -->
+            <div class="form-group">
+                <label for="amount" class="form-label">
+                    Amount
+                    <span class="form-required">*</span>
+                </label>
+                <div class="input-with-currency">
+                    <input 
+                        id="amount" 
+                        type="number" 
+                        step="0.01" 
+                        min="0.01"
+                        name="amount" 
+                        required
+                        placeholder="0.00"
+                        class="form-input"
+                        value="{{ tx.raw_amount }}"
+                        autofocus
+                        inputmode="decimal"
+                    >
+                    <span class="currency-display">{{ settings.base_currency }}</span>
+                </div>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+                <label for="date" class="form-label">Date</label>
+                <input 
+                    id="date" 
+                    type="date" 
+                    name="date" 
+                    required
+                    class="form-input"
+                    value="{{ tx.date.isoformat() if tx.date else today_date }}"
+                    max="{{ today_date }}"
+                >
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+                <label for="category" class="form-label">Category</label>
+                <select id="category" name="category" required class="form-select">
+                    <option value="" disabled>Select category</option>
+                    {% for cat in ['Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Healthcare', 'Income', 'Other'] %}
+                    <option value="{{ cat }}" 
+                            {% if tx.category == cat %}selected{% endif %}>
+                        {{ cat }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="form-group">
+                <label for="payment_method" class="form-label">Payment Method</label>
+                <select id="payment_method" name="payment_method" required class="form-select">
+                    <option value="" disabled>Select method</option>
+                    {% for method in ['Cash', 'UPI', 'Bank Transfer', 'Credit Card', 'Debit Card', 'Digital Wallet', 'Other'] %}
+                    <option value="{{ method }}"
+                            {% if tx.payment_method == method %}selected{% endif %}>
+                        {{ method }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Note -->
+            <div class="form-group">
+                <label for="note" class="form-label">Note (Optional)</label>
+                <textarea 
+                    id="note" 
+                    name="note" 
+                    rows="3" 
+                    class="form-textarea"
+                    placeholder="Add a note about this transaction"
+                    maxlength="500"
+                >{{ tx.note or '' }}</textarea>
+                <div class="form-help">Max 500 characters</div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn--primary">
+                    <span class="btn__icon">💾</span>
+                    Save Changes
+                </button>
+                <a href="{{ url_for('history') }}" class="btn btn--outline">Cancel</a>
+                <button type="button" onclick="deleteTransaction()" class="btn btn--danger">
+                    <span class="btn__icon">🗑️</span>
+                    Delete
+                </button>
+            </div>
+        </form>
+        
+        <!-- Transaction Info -->
+        <div class="transaction-info">
+            <h3>Transaction Details</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Original Amount:</span>
+                    <span class="info-value">{{ tx.raw_amount }} {{ tx.currency }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Converted to Base:</span>
+                    <span class="info-value">{{ tx.base_amount }} {{ settings.base_currency }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Exchange Rate:</span>
+                    <span class="info-value">1 {{ tx.currency }} = {{ tx.rate_used }} {{ settings.base_currency }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Transaction ID:</span>
+                    <span class="info-value">#{{ tx.id }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.form-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+.form-header {
+    margin-bottom: 2rem;
+}
+
+.form-header h1 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+}
+
+.form-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.form-required {
+    color: var(--error-color);
+}
+
+.input-with-currency {
+    position: relative;
+}
+
+.input-with-currency .form-input {
+    padding-right: 4rem;
+}
+
+.currency-display {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: border-color 0.2s ease;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-help {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
+
+.alert-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+    font-size: 1rem;
+}
+
+.btn--primary {
+    background: var(--accent-color);
+    color: white;
+}
+
+.btn--primary:hover {
+    background: var(--accent-color-dark);
+}
+
+.btn--outline {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn--outline:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+}
+
+.btn--danger {
+    background: var(--error-color);
+    color: white;
+    border: none;
+}
+
+.btn--danger:hover {
+    background: var(--error-color-dark);
+}
+
+.btn__icon {
+    font-size: 1rem;
+}
+
+/* Transaction Info */
+.transaction-info {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.transaction-info h3 {
+    margin: 0 0 1rem 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    background: var(--accent-soft);
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.info-value {
+    font-weight: 600;
+    color: var(--accent-color);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .form-card {
+        padding: 1.5rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+function deleteTransaction() {
+    if (confirm('Are you sure you want to delete this transaction? This action cannot be undone.')) {
+        // Create a form to submit DELETE request
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for("delete_expense", id=tx.id) }}';
+        
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = 'csrf_token';
+        csrf.value = '{{ csrf_token() if csrf_token else "" }}';
+        form.appendChild(csrf);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-format amount on blur
+    const amountInput = document.getElementById('amount');
+    if (amountInput) {
+        amountInput.addEventListener('blur', function() {
+            let value = parseFloat(this.value);
+            if (!isNaN(value) && value > 0) {
+                this.value = value.toFixed(2);
+            }
+        });
+    }
+    
+    // Character counter for note
+    const noteTextarea = document.getElementById('note');
+    if (noteTextarea) {
+        const counter = document.createElement('div');
+        counter.className = 'char-counter';
+        counter.textContent = noteTextarea.value.length + '/500';
+        noteTextarea.parentNode.appendChild(counter);
+        
+        noteTextarea.addEventListener('input', function() {
+            counter.textContent = this.value.length + '/500';
+            counter.className = 'char-counter ' + 
+                (this.value.length > 500 ? 'char-counter--error' : '');
+        });
+    }
+    
+    // Add styles for char counter
+    const style = document.createElement('style');
+    style.textContent = `
+        .char-counter {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+        .char-counter--error {
+            color: var(--error-color);
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+
+{% endblock %}

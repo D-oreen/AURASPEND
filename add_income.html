@@ -1,0 +1,726 @@
+<!-- templates/add_income.html -->
+{% extends "layout.html" %}
+
+{% block title %}Add Income - AuraSpend{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header with Back Navigation -->
+    <div class="d-flex align-items-center mb-5">
+        <a href="{{ url_for('expenses') }}" class="btn btn-outline-secondary me-3">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="fw-bold mb-2">Record Income</h1>
+            <p class="text-muted">Track God's provisions with gratitude and wisdom</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <!-- Main Form Column -->
+        <div class="col-lg-8">
+            <!-- Gratitude Card -->
+            <div class="card border-0 shadow-sm mb-4 bg-gradient-success">
+                <div class="card-body text-center text-white">
+                    <i class="fas fa-hands-helping fa-3x mb-3 opacity-75"></i>
+                    <h4 class="mb-3">"Every good and perfect gift is from above"</h4>
+                    <p class="mb-0 opacity-75">James 1:17</p>
+                </div>
+            </div>
+
+            <!-- Income Form Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('add_income') }}" id="incomeForm" class="needs-validation" novalidate>
+                        <!-- Income Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold mb-3">Income Source Type</label>
+                            <div class="row g-3" id="incomeTypeSelector">
+                                <div class="col-md-3 col-6">
+                                    <input type="radio" class="btn-check" name="income_type" id="type_regular" value="regular" checked>
+                                    <label class="btn btn-outline-primary w-100 h-100 p-3" for="type_regular">
+                                        <i class="fas fa-briefcase fa-2x mb-2"></i>
+                                        <div class="fw-semibold">Regular</div>
+                                        <small class="text-muted d-block">Salary, Business</small>
+                                    </label>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <input type="radio" class="btn-check" name="income_type" id="type_gift" value="gift">
+                                    <label class="btn btn-outline-primary w-100 h-100 p-3" for="type_gift">
+                                        <i class="fas fa-gift fa-2x mb-2"></i>
+                                        <div class="fw-semibold">Gift</div>
+                                        <small class="text-muted d-block">Gifts, Donations</small>
+                                    </label>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <input type="radio" class="btn-check" name="income_type" id="type_investment" value="investment">
+                                    <label class="btn btn-outline-primary w-100 h-100 p-3" for="type_investment">
+                                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                                        <div class="fw-semibold">Investment</div>
+                                        <small class="text-muted d-block">Returns, Dividends</small>
+                                    </label>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <input type="radio" class="btn-check" name="income_type" id="type_other" value="other">
+                                    <label class="btn btn-outline-primary w-100 h-100 p-3" for="type_other">
+                                        <i class="fas fa-ellipsis-h fa-2x mb-2"></i>
+                                        <div class="fw-semibold">Other</div>
+                                        <small class="text-muted d-block">Miscellaneous</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Amount & Currency -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="amount" class="form-label fw-semibold">
+                                    <i class="fas fa-rupee-sign me-2 text-muted"></i>Amount
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">₹</span>
+                                    <input type="number" 
+                                           class="form-control form-control-lg" 
+                                           id="amount" 
+                                           name="amount" 
+                                           placeholder="0.00" 
+                                           step="0.01" 
+                                           min="0.01"
+                                           required>
+                                </div>
+                                <div class="form-text">Enter the net amount received</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="currency" class="form-label fw-semibold">
+                                    <i class="fas fa-globe me-2 text-muted"></i>Currency
+                                </label>
+                                <select class="form-select form-control-lg" id="currency" name="currency" required>
+                                    <option value="INR" selected>Indian Rupee (INR)</option>
+                                    <option value="USD">US Dollar (USD)</option>
+                                    <option value="EUR">Euro (EUR)</option>
+                                    <option value="GBP">British Pound (GBP)</option>
+                                    <option value="AED">UAE Dirham (AED)</option>
+                                    <option value="other">Other Currency</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Source Details -->
+                        <div class="mb-4">
+                            <label for="source" class="form-label fw-semibold">
+                                <i class="fas fa-building me-2 text-muted"></i>Income Source
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="source" 
+                                   name="source" 
+                                   placeholder="e.g., Company Name, Person, Investment Account"
+                                   required>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-4">
+                            <label for="category" class="form-label fw-semibold">
+                                <i class="fas fa-tag me-2 text-muted"></i>Income Category
+                            </label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="" disabled selected>Select a category</option>
+                                <optgroup label="Employment">
+                                    <option value="salary">Salary / Wages</option>
+                                    <option value="bonus">Bonus / Commission</option>
+                                    <option value="freelance">Freelance / Contract</option>
+                                </optgroup>
+                                <optgroup label="Business">
+                                    <option value="business">Business Income</option>
+                                    <option value="sales">Product Sales</option>
+                                    <option value="service">Service Income</option>
+                                </optgroup>
+                                <optgroup label="Investments">
+                                    <option value="dividends">Dividends</option>
+                                    <option value="interest">Interest Income</option>
+                                    <option value="capital_gains">Capital Gains</option>
+                                    <option value="rental">Rental Income</option>
+                                </optgroup>
+                                <optgroup label="Gifts & Support">
+                                    <option value="gift">Gift / Present</option>
+                                    <option value="donation">Donation / Support</option>
+                                    <option value="inheritance">Inheritance</option>
+                                </optgroup>
+                                <optgroup label="Other">
+                                    <option value="refund">Refund / Rebate</option>
+                                    <option value="reward">Reward / Cashback</option>
+                                    <option value="other">Other Income</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-4">
+                            <label for="payment_method" class="form-label fw-semibold">
+                                <i class="fas fa-credit-card me-2 text-muted"></i>Payment Method
+                            </label>
+                            <select class="form-select" id="payment_method" name="payment_method" required>
+                                <option value="" disabled selected>How was it received?</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="cash">Cash</option>
+                                <option value="cheque">Cheque</option>
+                                <option value="upi">UPI Payment</option>
+                                <option value="paypal">PayPal / Digital</option>
+                                <option value="other">Other Method</option>
+                            </select>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="mb-4">
+                            <label for="date" class="form-label fw-semibold">
+                                <i class="fas fa-calendar-alt me-2 text-muted"></i>Received Date
+                            </label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="date" 
+                                   name="date" 
+                                   value="{{ today }}"
+                                   max="{{ today }}"
+                                   required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                <i class="fas fa-align-left me-2 text-muted"></i>Description / Notes
+                            </label>
+                            <textarea class="form-control" 
+                                      id="description" 
+                                      name="description" 
+                                      rows="3"
+                                      placeholder="Add any notes about this income (optional)"></textarea>
+                            <div class="form-text">Note God's faithfulness or intended use of these funds</div>
+                        </div>
+
+                        <!-- Stewardship Section -->
+                        <div class="card border-light mb-4">
+                            <div class="card-body">
+                                <h6 class="fw-semibold mb-3">
+                                    <i class="fas fa-hand-holding-heart text-success me-2"></i>Stewardship Plan
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="tithe_percentage" class="form-label small fw-semibold">
+                                            Tithe / Giving (%)
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   id="tithe_percentage" 
+                                                   name="tithe_percentage" 
+                                                   value="10" 
+                                                   min="0" 
+                                                   max="100" 
+                                                   step="1">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                        <small class="text-muted">Suggested: 10% (Proverbs 3:9)</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="savings_percentage" class="form-label small fw-semibold">
+                                            Savings (%)
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   id="savings_percentage" 
+                                                   name="savings_percentage" 
+                                                   value="20" 
+                                                   min="0" 
+                                                   max="100" 
+                                                   step="1">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                        <small class="text-muted">For future needs (Proverbs 21:20)</small>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-3 border-top">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Amount for Giving:</span>
+                                        <span class="fw-semibold" id="titheAmount">₹0.00</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Amount for Savings:</span>
+                                        <span class="fw-semibold" id="savingsAmount">₹0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{{ url_for('expenses') }}" class="btn btn-outline-secondary me-2 px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success px-5">
+                                <i class="fas fa-check-circle me-2"></i>Record Income
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Add Suggestions -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">
+                        <i class="fas fa-bolt text-warning me-2"></i>Quick Add Common Income
+                    </h6>
+                    <div class="row g-2">
+                        <div class="col-md-3 col-6">
+                            <button type="button" class="btn btn-outline-light w-100 text-start p-2 border" 
+                                    onclick="quickAdd('salary', 25000)">
+                                <small class="d-block text-muted">Salary</small>
+                                <div class="fw-semibold">₹25,000</div>
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <button type="button" class="btn btn-outline-light w-100 text-start p-2 border"
+                                    onclick="quickAdd('freelance', 8000)">
+                                <small class="d-block text-muted">Freelance</small>
+                                <div class="fw-semibold">₹8,000</div>
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <button type="button" class="btn btn-outline-light w-100 text-start p-2 border"
+                                    onclick="quickAdd('gift', 5000)">
+                                <small class="d-block text-muted">Gift</small>
+                                <div class="fw-semibold">₹5,000</div>
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <button type="button" class="btn btn-outline-light w-100 text-start p-2 border"
+                                    onclick="quickAdd('interest', 2500)">
+                                <small class="d-block text-muted">Interest</small>
+                                <div class="fw-semibold">₹2,500</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4">
+            <!-- Income Statistics -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">
+                        <i class="fas fa-chart-bar text-primary me-2"></i>This Month's Income
+                    </h6>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Total Income</span>
+                        <span class="h5 fw-bold text-success">₹{{ monthly_income.total }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">Salary / Wages</span>
+                        <span class="small fw-semibold">₹{{ monthly_income.salary }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">Gifts / Donations</span>
+                        <span class="small fw-semibold">₹{{ monthly_income.gifts }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">Investments</span>
+                        <span class="small fw-semibold">₹{{ monthly_income.investments }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small">Other Income</span>
+                        <span class="small fw-semibold">₹{{ monthly_income.other }}</span>
+                    </div>
+                    
+                    <div class="progress mt-3" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: {{ monthly_income.progress }}%"></div>
+                    </div>
+                    <small class="text-muted d-block mt-2">
+                        {{ monthly_income.days_passed }}/{{ monthly_income.total_days }} days passed
+                    </small>
+                </div>
+            </div>
+
+            <!-- Recent Income -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">
+                        <i class="fas fa-history text-info me-2"></i>Recent Income
+                    </h6>
+                    
+                    <div class="list-group list-group-flush">
+                        {% for income in recent_income %}
+                        <div class="list-group-item px-0 py-2 border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold small">{{ income.source|truncate(20) }}</div>
+                                    <small class="text-muted">{{ income.date.strftime('%d %b') }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-success">₹{{ income.amount }}</div>
+                                    <small class="badge bg-light text-dark">{{ income.category|title }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if not recent_income %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-coins fa-2x text-muted mb-2"></i>
+                        <p class="text-muted small mb-0">No income recorded yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Biblical Wisdom -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">
+                        <i class="fas fa-bible text-success me-2"></i>Stewardship Wisdom
+                    </h6>
+                    
+                    <div class="verse-card p-3 mb-3 rounded bg-light-success">
+                        <p class="fst-italic small mb-2">"Honor the LORD with your wealth, with the firstfruits of all your crops;"</p>
+                        <footer class="blockquote-footer small">Proverbs 3:9</footer>
+                    </div>
+                    
+                    <div class="verse-card p-3 rounded bg-light-primary">
+                        <p class="fst-italic small mb-2">"Remember the LORD your God, for it is he who gives you the ability to produce wealth,"</p>
+                        <footer class="blockquote-footer small">Deuteronomy 8:18</footer>
+                    </div>
+                    
+                    <div class="alert alert-light border mt-3">
+                        <h6 class="fw-semibold mb-2">Gratitude Prayer</h6>
+                        <p class="small mb-0">Thank you, Lord, for this provision. Help me to be a faithful steward of what you've given.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #1a7f37;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, var(--success-color), #20c997);
+    border: none;
+}
+
+.btn-check:checked + .btn-outline-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.btn-check:checked + .btn-outline-primary i {
+    color: white;
+}
+
+.btn-outline-primary {
+    border: 2px solid #dee2e6;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-outline-primary:hover {
+    border-color: var(--primary-color);
+    background-color: rgba(26, 127, 55, 0.05);
+}
+
+.form-control-lg {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 2px solid #e9ecef;
+}
+
+.form-control-lg:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(26, 127, 55, 0.25);
+}
+
+.form-select {
+    border-radius: 12px;
+    border: 2px solid #e9ecef;
+    padding: 0.75rem 1rem;
+}
+
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(26, 127, 55, 0.25);
+}
+
+.verse-card {
+    border-left: 3px solid var(--primary-color);
+}
+
+.bg-light-success {
+    background-color: rgba(40, 167, 69, 0.1);
+}
+
+.bg-light-primary {
+    background-color: rgba(26, 127, 55, 0.1);
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+
+.list-group-item {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .btn-outline-primary {
+        padding: 1rem 0.5rem;
+    }
+    
+    .btn-outline-primary i {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+}
+</style>
+
+<script>
+// Calculate stewardship amounts
+function calculateStewardship() {
+    const amount = parseFloat(document.getElementById('amount').value) || 0;
+    const tithePercent = parseFloat(document.getElementById('tithe_percentage').value) || 0;
+    const savingsPercent = parseFloat(document.getElementById('savings_percentage').value) || 0;
+    
+    const titheAmount = (amount * tithePercent / 100).toFixed(2);
+    const savingsAmount = (amount * savingsPercent / 100).toFixed(2);
+    
+    document.getElementById('titheAmount').textContent = '₹' + titheAmount;
+    document.getElementById('savingsAmount').textContent = '₹' + savingsAmount;
+}
+
+// Update calculations when amount or percentages change
+document.getElementById('amount').addEventListener('input', calculateStewardship);
+document.getElementById('tithe_percentage').addEventListener('input', calculateStewardship);
+document.getElementById('savings_percentage').addEventListener('input', calculateStewardship);
+
+// Auto-fill based on income type selection
+document.querySelectorAll('input[name="income_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const type = this.value;
+        const categorySelect = document.getElementById('category');
+        
+        // Auto-select appropriate category
+        switch(type) {
+            case 'regular':
+                categorySelect.value = 'salary';
+                break;
+            case 'gift':
+                categorySelect.value = 'gift';
+                break;
+            case 'investment':
+                categorySelect.value = 'dividends';
+                break;
+            case 'other':
+                categorySelect.value = 'other';
+                break;
+        }
+        
+        // Auto-select payment method
+        const paymentSelect = document.getElementById('payment_method');
+        if (type === 'regular') {
+            paymentSelect.value = 'bank_transfer';
+        } else if (type === 'gift') {
+            paymentSelect.value = 'cash';
+        }
+    });
+});
+
+// Quick add function
+function quickAdd(category, amount) {
+    document.getElementById('category').value = category;
+    document.getElementById('amount').value = amount;
+    
+    // Set source based on category
+    const sourceField = document.getElementById('source');
+    switch(category) {
+        case 'salary':
+            sourceField.value = 'Monthly Salary';
+            break;
+        case 'freelance':
+            sourceField.value = 'Freelance Work';
+            break;
+        case 'gift':
+            sourceField.value = 'Gift Received';
+            break;
+        case 'interest':
+            sourceField.value = 'Bank Interest';
+            break;
+    }
+    
+    // Recalculate stewardship
+    calculateStewardship();
+    
+    // Show success message
+    const sourceName = category.charAt(0).toUpperCase() + category.slice(1);
+    showToast(`Ready to add ${sourceName} income of ₹${amount.toLocaleString()}`);
+}
+
+// Show toast notification
+function showToast(message) {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = 'toast align-items-center text-bg-success border-0 position-fixed';
+    toast.style.top = '20px';
+    toast.style.right = '20px';
+    toast.style.zIndex = '1050';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-check-circle me-2"></i>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove toast after it hides
+    toast.addEventListener('hidden.bs.toast', function() {
+        document.body.removeChild(toast);
+    });
+}
+
+// Form validation
+(function() {
+    'use strict';
+    const form = document.getElementById('incomeForm');
+    
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            // Find first invalid field
+            const invalidField = form.querySelector(':invalid');
+            if (invalidField) {
+                invalidField.focus();
+            }
+        }
+        
+        form.classList.add('was-validated');
+        
+        // If valid, show loading state
+        if (form.checkValidity()) {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Recording...';
+            submitBtn.disabled = true;
+            
+            // Reset button after 3 seconds (in case form takes longer)
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 3000);
+        }
+    }, false);
+})();
+
+// Initialize calculations
+document.addEventListener('DOMContentLoaded', function() {
+    calculateStewardship();
+    
+    // Set today's date if not already set
+    const dateField = document.getElementById('date');
+    if (!dateField.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateField.value = today;
+        dateField.max = today;
+    }
+    
+    // Auto-format amount on blur
+    document.getElementById('amount').addEventListener('blur', function() {
+        if (this.value) {
+            const formatted = parseFloat(this.value).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            // Just show formatted in a tooltip or nearby element
+            const amountSpan = document.createElement('span');
+            amountSpan.className = 'form-text';
+            amountSpan.textContent = 'Formatted: ₹' + formatted;
+            
+            // Remove existing formatted display
+            const existing = this.parentNode.querySelector('.form-text');
+            if (existing) existing.remove();
+            
+            this.parentNode.appendChild(amountSpan);
+        }
+    });
+});
+
+// Currency conversion helper (optional)
+document.getElementById('currency').addEventListener('change', function() {
+    const currency = this.value;
+    const amountInput = document.getElementById('amount');
+    const amount = parseFloat(amountInput.value) || 0;
+    
+    if (amount > 0 && currency !== 'INR') {
+        // In a real app, you'd fetch exchange rates
+        const exchangeRates = {
+            'USD': 83.5,
+            'EUR': 89.2,
+            'GBP': 105.8,
+            'AED': 22.7
+        };
+        
+        if (exchangeRates[currency]) {
+            const inrAmount = amount * exchangeRates[currency];
+            const message = `≈ ₹${inrAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            
+            // Show conversion
+            let conversionDiv = amountInput.parentNode.querySelector('.currency-conversion');
+            if (!conversionDiv) {
+                conversionDiv = document.createElement('div');
+                conversionDiv.className = 'currency-conversion form-text';
+                amountInput.parentNode.appendChild(conversionDiv);
+            }
+            conversionDiv.textContent = message;
+        }
+    }
+});
+</script>
+{% endblock %}
